@@ -212,6 +212,18 @@ Settings → Data → **"Slim images"** re-compresses every embedded image (≤1
 crosses 2.5 MB. `pull()` already handles Gist truncation (>1 MB files read via raw_url).
 Assistant chats cap at 40 live (migrate tombstones the oldest).
 
+**Chunked sync (v10.2).** Above ~900 KB serialized, the Gist API truncates file content and
+forces a second fetch to `gist.githubusercontent.com` — blocked on many corporate proxies
+(this silently broke pulls on the work laptop while pushes kept succeeding). Fix: `push()`
+splits big states via `gistFilesFor()` — `workspace.json` becomes a tiny manifest
+`{"__chunked":n}` and `workspace.json.partN` files carry ≤900 KB slices, so all sync traffic
+stays on `api.github.com`. `pull()` assembles manifest+parts; a plain `workspace.json` is
+read directly (parts then inert — stale parts are never deleted, just ignored). The legacy
+truncated/raw_url path survives only for migration pulls. `syncNow()` no longer masks a
+failed pull behind a successful push — it toasts an explicit warning. Migration order: a
+device with WORKING sync must push once on v10.2 (creating the chunks) before a raw-blocked
+device can pull.
+
 ## Scale guardrails (measured)
 
 Six months of heavy use (≈350 deals + 60 pulses + 25 theses) ≈ **105 KB** of state — ~2% of the

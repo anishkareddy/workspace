@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="light" data-rail="study" data-app="10.1">
+<html lang="en" data-theme="light" data-rail="study" data-app="10.2">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -1945,6 +1945,18 @@ function pushSoon(){
 function setSync(s, note){ syncStatus=s; var el=$("#syncchip"); if(el){ el.querySelector(".syncdot").className="syncdot "+s;
 el.querySelector("span.lbl").textContent=note||({off:"Sync off",on:"Synced",busy:"Syncing…",err:"Sync error"}[s]); } }
 function gistHeaders(){ return {"Authorization":"Bearer "+settings.gistToken,"Accept":"application/vnd.github+json","Content-Type":"application/json"}; }
+/* v10.2 — chunked sync. Above ~900KB the Gist API truncates file content and forces a
+   second fetch to gist.githubusercontent.com (blocked on many corporate networks). So big
+   states are split across part-files, each under the line: workspace.json becomes a tiny
+   manifest {"__chunked":n} and workspace.json.partN carry the data — every byte then moves
+   through api.github.com only. Lingering stale parts are inert (readers only touch what the
+   manifest names; a plain workspace.json is read directly and parts are ignored). */
+var CHUNK_BYTES=900*1024;
+function fileContent(file){
+if(!file) return Promise.resolve(null);
+if(file.truncated && file.raw_url){ return fetch(file.raw_url).then(function(r){ if(!r.ok) throw new Error("Raw read "+r.status); return r.text(); }); }
+return Promise.resolve(file.content);
+}
 function pull(){
 if(!settings.gistToken||!settings.gistId) return Promise.resolve(false);
 setSync("busy","Pulling…");
@@ -1954,10 +1966,24 @@ return fetch("https://api.github.com/gists/"+encodeURIComponent(settings.gistId)
 var f=g.files&&g.files[GIST_FILE];
 var inbox=g.files&&g.files["inbox.json"];
 if(!f){ setSync("on","Synced"); processInbox(inbox); return false; }
-if(f.truncated && f.raw_url){ return fetch(f.raw_url).then(function(r){return r.text();}).then(function(txt){ applyRemote(txt); processInbox(inbox); return true; }); }
-applyRemote(f.content); processInbox(inbox); return true;
+return fileContent(f).then(function(txt){
+var mf=null;
+try{ var p=JSON.parse(txt); if(p && p.__chunked>=1 && p.__chunked<=64) mf=p; }catch(e){}
+if(!mf){ applyRemote(txt); processInbox(inbox); return true; }
+var jobs=[];
+for(var i=1;i<=mf.__chunked;i++){
+var pf=g.files[GIST_FILE+".part"+i];
+if(!pf) return Promise.reject(new Error("Missing part "+i+" of "+mf.__chunked));
+jobs.push(fileContent(pf));
+}
+return Promise.all(jobs).then(function(parts){
+applyRemote(parts.join(""));
+processInbox(inbox);
+return true;
+});
+});
 })
-.catch(function(e){ setSync("err", "Sync error"); console.warn(e); return false; });
+.catch(function(e){ setSync("err", "Sync error"); console.warn(e); return "error"; });
 }
 function applyRemote(txt){
 try{ var remote=C.migrate(JSON.parse(txt));
@@ -1968,12 +1994,21 @@ else { state=C.prune(C.mergeState(state, remote)); }
 persistLocal(); setSync("on","Synced"); settings.lastSync=C.now(); persistSettings(); rerender(); return true;
 }catch(e){ setSync("err","Sync error"); return false; }
 }
+/* v10.2 — split the serialized state into gist files (single file below the line; manifest+parts above) */
+function gistFilesFor(json){
+var o={};
+if(json.length<=CHUNK_BYTES){ o[GIST_FILE]={content:json}; return o; }
+var n=Math.ceil(json.length/CHUNK_BYTES);
+o[GIST_FILE]={content:JSON.stringify({__chunked:n,v:1,bytes:json.length})};
+for(var i=0;i<n;i++){ o[GIST_FILE+".part"+(i+1)]={content:json.slice(i*CHUNK_BYTES,(i+1)*CHUNK_BYTES)}; }
+return o;
+}
 var _pushing=false, _pushAgain=false;
 function push(){
 if(!settings.gistToken||!settings.gistId){ return Promise.resolve(false); }
 if(_pushing){ _pushAgain=true; return Promise.resolve(false); }
 _pushing=true; setSync("busy","Saving…");
-var body=JSON.stringify({files:(function(){var o={};o[GIST_FILE]={content:JSON.stringify(C.prune(state))};return o;})()});
+var body=JSON.stringify({files:gistFilesFor(JSON.stringify(C.prune(state)))});
 return fetch("https://api.github.com/gists/"+encodeURIComponent(settings.gistId),{method:"PATCH",headers:gistHeaders(),body:body})
 .then(function(r){ if(!r.ok) throw new Error("Gist write "+r.status); settings.lastSync=C.now(); persistSettings(); setSync("on","Synced"); })
 .catch(function(e){ setSync("err","Sync error"); console.warn(e); })
@@ -1981,7 +2016,10 @@ return fetch("https://api.github.com/gists/"+encodeURIComponent(settings.gistId)
 }
 function syncNow(){
 if(!settings.gistToken||!settings.gistId){ toast("Add a GitHub token + Gist ID in Settings"); ui.view="settings"; rerender(); return; }
-pull().then(function(){ return push(); }).then(function(){ toast("Synced"); });
+pull().then(function(pulled){ return push().then(function(){
+if(pulled==="error"){ toast("Pull FAILED — pushed local copy only. This device may be missing other devices' changes (network blocking sync reads?)", true); }
+else toast("Synced");
+}); });
 }
 function createGist(){
 if(!settings.gistToken){ toast("Add your GitHub token first", true); return; }
@@ -2485,6 +2523,7 @@ save:save, touch:touch, setSync:setSync, pull:pull, push:push, pushSoon:pushSoon
 syncNow:syncNow, createGist:createGist, haveAI:haveAI, callClaude:callClaude, workspaceContext:workspaceContext,
 applyCommand:applyCommand, processInbox:processInbox, cleanStyle:cleanStyle, cleanPaste:cleanPaste, normalizeWeights:normalizeWeights, downscale:downscale, slimImages:slimImages,
 monthMaterial:monthMaterial, compileMonth:compileMonth, autoRollup:autoRollup, findRollup:findRollup, rollupTitle:rollupTitle, monthLabel:monthLabel, openRollup:openRollup,
+gistFilesFor:gistFilesFor, CHUNK_BYTES:CHUNK_BYTES,
 boot:boot, LS_STATE:LS_STATE, LS_SET:LS_SET, GIST_FILE:GIST_FILE
 };
 W.core=CORE; W.eng=ENG; W.ui=ui;
@@ -9582,7 +9621,7 @@ p.foot.appendChild(go);
 }
 function aboutCard(){
 return card("info","About",[
-h("div.set-about-row",h("span.v","Workspace v10.1"),h("span.t3","·"),h("span","Atelier · Monthly reviews · Dossiers")),
+h("div.set-about-row",h("span.v","Workspace v10.2"),h("span.t3","·"),h("span","Atelier · Chunked sync · Monthly reviews")),
 h("div.set-row",
 h("button.set-link",{type:"button",onclick:function(){ W.shell.shortcuts(); }},"Keyboard shortcuts",h("kbd","?"))),
 h("div.set-help","Offline-first single file. Everything lives in your browser + your private Gist."),
