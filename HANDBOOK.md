@@ -46,6 +46,25 @@ Outreach and Deal Radar follow a two-surface pattern:
   prominent "Copy for Affinity". Editing a deal's "why" preserves its trailing `[nexus]` tag.
   Shared components live in UIKIT as `W.de` (edit/chips/sec/fact/date).
 
+### Week calendar + timeline (v10.4)
+
+The Week header carries a **Board / Calendar / Timeline** switch (`ui.weekMode`, persisted in
+`workspace_ui_v1`). Board is unchanged; the other two are views over the same tasks.
+
+- **Times live in the task title — no schema change.** `parseWhen(title)` (exposed on
+  `W.views.week`) reads a leading time: `9:00 …`, `9:45–10:30 …`, `2pm …`, `9-11am …`, `9:00 to 10:00 …`.
+  A weekday prefix (`Sun 11:00 …`) places the task on that day when its `day` field is empty —
+  this is how weekend items appear (the Day field only offers Mon–Fri). Bare numbers ("2 intros")
+  are never times; 1–6 without am/pm read as afternoon; no end time → 30-minute block.
+- **Calendar**: Mon–Fri columns (Sat/Sun appear only when used), 8:00–18:00 grid that expands to
+  fit, overlapping blocks share the column (`data-col`/`data-ncol`), lane-coloured blocks, a "No time"
+  row for dated untimed tasks, an "Anytime this week" strip, and a live now-line on today. Click a
+  block → edit modal; circle → done; click an empty slot → New task prefilled with that time + day.
+- **Timeline**: one day top-to-bottom; defaults to today (or the next day with items). Live "Now"
+  marker, `Now · x left` / `Up next · in x` badges, past items dimmed, "Free · x" gaps ≥ 30 min,
+  untimed tasks below. A 60 s tick re-renders Calendar/Timeline (skipped while a modal is open,
+  while typing, or when the tab is hidden); `rrKeep()` preserves scroll.
+
 ## Architecture
 
 - **One file.** All CSS/JS modules inline in `index.html` (~540 KB). Deploy = replace the file in this repo
@@ -248,6 +267,10 @@ prefer links/covers for heavy media.
    Dossier deal-navigation arrow keys are bound to the modal box, not document — dispatch there.
    Deal dedupe enriches EMPTY fields only; processedInbox ids are recorded by processInbox (the
    inbox.json path), not by direct applyCommand calls.
+   v10.4 additions: `parseWhen` cases (ranges, am/pm, weekday prefix, non-times), calendar column
+   count incl. weekend-when-used, block positions, overlap columns (assert `data-ncol` — jsdom
+   normalises `calc()` in inline styles), now-line position under a stubbed `Date`, slot-click
+   prefill, timeline current/next/now ordering, mode persistence.
 3. Real-browser visual pass when the sandbox allows: headless Chromium (playwright-core +
    `/opt/pw-browsers` binary) — screenshot every view light+dark+mobile and review.
 4. After deploy: hard-refresh every device (each browser caches the old file).
