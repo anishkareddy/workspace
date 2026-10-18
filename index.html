@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="light" data-rail="study" data-app="10.5">
+<html lang="en" data-theme="light" data-rail="study" data-app="10.6">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -339,6 +339,7 @@ textarea.input{height:auto;min-height:72px;padding:8px 10px;line-height:1.5;resi
 .sb-ind{position:absolute;left:0;right:0;top:0;height:34px;border-radius:var(--r-sm);background:var(--accent-bg);opacity:0;transform:translateY(var(--ind-y,0px));transition:transform 300ms var(--ease-spring),opacity var(--dur-fast) var(--ease-out);pointer-events:none;will-change:transform}
 .sb-nav[data-ind] .sb-ind{opacity:1}
 .sb-ind::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:3px;border-radius:3px;background:var(--accent)}
+.sb-item[hidden],.tb-item[hidden]{display:none!important}
 .sb-item{position:relative;z-index:1;display:flex;align-items:center;gap:10px;height:34px;padding:0 10px;border-radius:var(--r-sm);color:var(--text-2);font-size:13px;font-weight:500;transition:background var(--dur-fast) var(--ease-out),color 160ms var(--ease-out)}
 .sb-item svg{width:18px;height:18px;color:var(--text-3);transition:color 160ms var(--ease-out),transform 200ms var(--ease-spring)}
 .sb-item .lbl{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
@@ -643,6 +644,129 @@ body.wcal-resizing,body.wcal-resizing *{cursor:ns-resize !important}
 .qc-lane[aria-pressed=true]{background:color-mix(in srgb,var(--lane-c) 14%,var(--bg-surface));border-color:color-mix(in srgb,var(--lane-c) 40%,transparent);color:var(--lane-text);font-weight:600}
 .shake{animation:qc-shake 320ms var(--ease-out)}
 @keyframes qc-shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+/* ===== v10.6 — Outlook events · day load · repeats · reminders · sync banner · Network ===== */
+.wcal-ev.evt{cursor:pointer;--ev-c:var(--jl-slate);background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--ev-c) 7%,var(--bg-surface)) 0 6px,var(--bg-surface) 6px 12px);
+  box-shadow:inset 3px 0 0 var(--ev-c),0 0 0 1px color-mix(in srgb,var(--ev-c) 30%,transparent);padding-right:8px}
+.wcal-ev.evt[data-kind=external]{--ev-c:var(--jl-oxblood)}
+.wcal-ev.evt[data-kind=focus]{--ev-c:var(--text-3)}
+.wcal-ev.evt .ev-time{color:color-mix(in srgb,var(--ev-c) 75%,var(--text-1))}
+.wcal-ev.evt .ev-time svg{opacity:.8}
+.wcal-ev.evt.tent{opacity:.72;box-shadow:inset 3px 0 0 var(--ev-c),0 0 0 1px dashed color-mix(in srgb,var(--ev-c) 40%,transparent)}
+@media(hover:hover){.wcal-ev.evt:hover{box-shadow:inset 3px 0 0 var(--ev-c),0 0 0 1px color-mix(in srgb,var(--ev-c) 55%,transparent),var(--shadow-sm)}}
+.wcal-chip.evt{cursor:pointer;--lane-c:var(--jl-slate);background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--jl-slate) 8%,var(--bg-surface)) 0 6px,var(--bg-surface) 6px 12px);box-shadow:0 0 0 1px color-mix(in srgb,var(--jl-slate) 28%,transparent)}
+.wcal-chip.evt svg{color:var(--jl-slate);flex:none}
+.ev-ol{display:inline-flex;color:var(--text-3)}
+.ev-ol svg{width:10px;height:10px}
+.wcal-dh{position:relative}
+.wcal-load{position:absolute;left:0;right:0;bottom:0;height:3px;background:linear-gradient(90deg,color-mix(in srgb,var(--jl-green) 70%,transparent) calc(var(--load,0) * 100%),transparent 0)}
+.wcal-dh.heavy .wcal-load{background:linear-gradient(90deg,var(--jl-oxblood) calc(var(--load,0) * 100%),transparent 0)}
+.wcal-dh.heavy .n{color:var(--jl-oxblood-text);font-weight:600}
+.wcal-bell[aria-pressed=true]{color:var(--accent-text);background:var(--accent-bg)}
+.wcal-sync{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:var(--text-3);white-space:nowrap}
+.wcal-sync svg{color:var(--jl-slate)}
+.tl-card.evt{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--jl-slate) 6%,var(--bg-surface)) 0 6px,var(--bg-surface) 6px 12px);box-shadow:inset 3px 0 0 var(--jl-slate),var(--shadow-xs)}
+.tl-evico{flex:none;margin-top:1px;color:var(--jl-slate)}
+.tl-row.evrow .tl-dot{border-color:var(--jl-slate)}
+.tl-src{display:inline-flex;align-items:center;gap:4px;color:var(--jl-slate-text);font-weight:500}
+.pk-src{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--jl-slate-text)}
+.pk-tag{padding:1px 6px;border-radius:999px;background:var(--bg-sunken);color:var(--text-2);font-size:10.5px;letter-spacing:0;text-transform:none}
+.peek.evp{box-shadow:inset 3px 0 0 var(--jl-slate)}
+.pk-link{margin-left:6px;color:var(--accent-text);text-decoration:underline;text-underline-offset:2px}
+/* sync banner */
+.wk-new-m{display:none;width:36px;height:36px;padding:0;border-radius:999px;align-items:center;justify-content:center}
+.sync-banner{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 16px 0;padding:10px 12px;border-radius:var(--r-lg);background:var(--danger-bg);color:var(--text-1);font-size:13px;box-shadow:0 0 0 1px color-mix(in srgb,var(--danger) 30%,transparent)}
+.sync-banner svg{color:var(--danger);flex:none}
+.sync-banner .sb-msg{flex:1;min-width:220px;line-height:1.4}
+/* phone: in Calendar / Timeline the header gets out of the way */
+@media(max-width:767px){
+  .week-head.compact .kpis,.week-head.compact .week-progress,.week-head.compact .week-label{display:none}
+  .week-head.compact .vh-title{font-size:20px}
+  .week-head.compact .week-sub .vh-actions .btn:not([data-act=new]){display:none}
+  .week-head.compact .week-sub{margin-top:8px;gap:6px;flex-wrap:nowrap;justify-content:space-between}
+  .week-head.compact .week-sub>.vh-actions{display:none}
+  .week-head.compact .vh-row{flex-wrap:nowrap;justify-content:space-between}
+  .week-head.compact .wk-new-m{display:inline-flex}
+  .week-head.compact .wk-mode .seg-btn>span{display:none}
+  .week-head.compact .wk-mode .seg-btn{padding-left:11px;padding-right:11px}
+  .week-head.compact .vh-title{font-size:22px}
+  .wcal-sync{display:none}
+  .sync-banner{margin:8px 10px 0}
+}
+/* ---- Network ---- */
+.nw-head .vh-actions{gap:10px}
+.nw-synced{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--text-3)}
+.nw-tabs{margin-top:12px}
+.nw-body{padding:16px 26px 30px;max-width:1200px}
+.nw-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.nw-kpi{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border-radius:var(--r-lg);background:var(--bg-surface);box-shadow:inset 0 1px 0 var(--hl-soft),var(--shadow-xs)}
+.nw-kpi b{font-family:var(--font-serif);font-size:24px;font-weight:500;color:var(--text-1)}
+.nw-kpi span{font-size:12px;color:var(--text-3)}
+.nw-kpi.warn b{color:var(--jl-oxblood-text)}
+.nw-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+.nw-sec{padding:12px;border-radius:14px;background:var(--bg-app);border:1px solid var(--border-hairline)}
+.nw-sec-h{display:flex;align-items:baseline;gap:8px;padding:2px 4px 10px}
+.nw-sec-h h2{font-size:14px;font-weight:600;color:var(--text-1)}
+.nw-count{height:18px;padding:0 7px;border-radius:999px;background:var(--bg-sunken);font-size:11px;font-weight:600;color:var(--text-2);display:inline-flex;align-items:center}
+.nw-sub{font-size:12px;color:var(--text-3)}
+.nw-sec-h .nw-sub{margin-left:auto;text-align:right}
+.nw-none{padding:10px 6px;font-size:12.5px;color:var(--text-4);font-style:italic}
+.nw-row{display:flex;align-items:center;gap:10px;padding:9px 10px;margin-bottom:6px;border-radius:var(--r-lg);background:var(--bg-surface);box-shadow:inset 0 1px 0 var(--hl-soft),var(--shadow-xs)}
+.nw-date{flex:none;width:62px;display:flex;flex-direction:column;font-size:12px;font-weight:600;color:var(--text-1);line-height:1.25}
+.nw-date span{font-weight:400;color:var(--text-3)}
+.nw-main{flex:1;min-width:0}
+.nw-title{font-size:13.5px;font-weight:500;color:var(--text-1);line-height:1.3;word-wrap:break-word}
+.nw-meta{margin-top:2px;font-size:12px;color:var(--text-3);overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+.nw-acts{flex:none;display:flex;align-items:center;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.nw-check{flex:none;width:20px;height:20px;border-radius:999px;border:1.5px solid var(--border-strong);display:grid;place-items:center;color:transparent;transition:background var(--dur-fast),border-color var(--dur-fast),color var(--dur-fast)}
+@media(hover:hover){.nw-check:hover{border-color:var(--accent);color:var(--accent)}}
+.nw-due{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:999px;background:var(--bg-sunken);font-size:11.5px;color:var(--text-2);white-space:nowrap}
+.nw-due.soon{background:var(--warn-bg);color:var(--warn)}
+.nw-due.over{background:var(--danger-bg);color:var(--danger);font-weight:600}
+.nw-tag{font-size:11.5px;color:var(--ok);font-weight:500}
+.nw-avatar{flex:none;width:30px;height:30px;border-radius:999px;display:grid;place-items:center;font-size:11.5px;font-weight:600;color:#FFF;background:var(--coh,var(--jl-slate))}
+.nw-avatar.sm{width:22px;height:22px;font-size:9.5px;margin-right:8px}
+.nw-toolbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.nw-search{max-width:340px}
+.nw-table{border-radius:14px;overflow:hidden;background:var(--bg-surface);box-shadow:inset 0 1px 0 var(--hl-soft),var(--shadow-xs)}
+.nw-tr{display:grid;grid-template-columns:minmax(150px,1.2fr) minmax(110px,.9fr) minmax(160px,2fr) 120px 130px;gap:10px;align-items:center;padding:9px 14px;border-top:1px solid var(--border-hairline);font-size:13px;color:var(--text-1);cursor:pointer}
+.nw-tr.hd{border-top:0;background:var(--bg-content);font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--text-3);cursor:default}
+@media(hover:hover){.nw-tr:not(.hd):hover{background:var(--bg-hover)}}
+.nw-tr .nm{display:flex;align-items:center;font-weight:500;min-width:0}
+.nw-tr .fc{color:var(--text-2);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.nw-tr span{min-width:0}
+.nw-int-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.nw-co{padding:12px;border-radius:14px;background:var(--bg-surface);box-shadow:inset 0 1px 0 var(--hl-soft),var(--shadow-xs)}
+.nw-co-h{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.nw-co-h h3{font-size:14.5px;font-weight:600;color:var(--text-1)}
+.nw-co-h .icon-btn{margin-left:auto}
+.nw-co-list{display:flex;flex-direction:column;gap:6px}
+.nw-int-row{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--text-2)}
+.nw-int-w{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.nw-int-w b{color:var(--text-1);font-weight:600}
+.nw-int-d{color:var(--text-4);font-size:11.5px}
+.nw-int{display:inline-flex;align-items:center;height:19px;padding:0 7px;border-radius:999px;font-size:11px;font-weight:600;background:var(--bg-sunken);color:var(--text-2);text-transform:capitalize}
+.nw-int.strong{background:var(--jl-green-bg);color:var(--jl-green-text)}
+.nw-int.interested{background:var(--jl-navy-bg);color:var(--jl-navy-text)}
+.nw-int.radar{background:var(--jl-brass-bg);color:var(--jl-brass-text)}
+.nw-peek{padding:12px 12px 6px}
+.nw-peek .field{margin:2px 0}
+.nw-empty{max-width:560px;margin:30px auto;padding:26px;text-align:center;border:1px dashed var(--border-default);border-radius:14px;color:var(--text-2);font-size:13.5px;line-height:1.55}
+.nw-empty h3{font-family:var(--font-serif);font-size:20px;font-weight:500;color:var(--text-1);margin:10px 0 8px}
+.nw-empty .empty-icon{margin:0 auto}
+.nw-hint{margin-top:10px;font-weight:600;color:var(--accent-text)}
+.nw-foot{margin-top:22px;text-align:center}
+@media(max-width:900px){.nw-grid{grid-template-columns:1fr}.nw-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:767px){
+  .nw-body{padding:12px 12px 24px}
+  .nw-row{flex-wrap:wrap}
+  .nw-acts{width:100%;justify-content:flex-start;padding-left:72px}
+  .nw-row.step .nw-acts{padding-left:30px}
+  .nw-tr{grid-template-columns:1fr 1fr;row-gap:2px}
+  .nw-tr .fc,.nw-tr.hd span:nth-child(n+3){display:none}
+  .nw-sec-h{flex-wrap:wrap;row-gap:2px}
+  .nw-sec-h .nw-sub{flex-basis:100%;margin-left:0;text-align:left}
+  .nw-kpi{padding:12px 14px}
+}
 /* timeline */
 .wtl{max-width:780px;margin:0 auto;padding:18px 26px 36px;--tg:96px;--rg:24px}
 .wtl-days{overflow-x:auto;padding-bottom:2px}
@@ -1942,8 +2066,10 @@ CORE.FG=["#c0392b","#1f7a4d","#1f5fa8","#7a3fb0","#c07a1f","#2c2824"];
 function emptyState(){
   return { version:CORE.VERSION, updated:now(),
     notes:{notebooks:[], pages:[]},
-    tracker:{tasks:[], dayNotes:{}, dayNotesMeta:{}},
+    tracker:{tasks:[], dayNotes:{}, dayNotesMeta:{}, events:[], recurring:[]},
     outreach:{companies:[], contacts:[], meetings:[]},
+    network:{meetings:[], people:[], steps:[], interest:[], syncedAt:0},
+    prefs:{}, prefsMeta:{},
     radar:{deals:[], theses:[], pulses:[]},
     reads:{items:[]},
     ai:{chats:[]},
@@ -1958,6 +2084,9 @@ function migrate(s){
   s.notes.notebooks=s.notes.notebooks||[]; s.notes.pages=s.notes.pages||[];
   s.tracker=s.tracker||{tasks:[],dayNotes:{},dayNotesMeta:{}};
   s.tracker.tasks=s.tracker.tasks||[]; s.tracker.dayNotes=s.tracker.dayNotes||{}; s.tracker.dayNotesMeta=s.tracker.dayNotesMeta||{};
+  s.tracker.events=s.tracker.events||[]; s.tracker.recurring=s.tracker.recurring||[];
+  s.network=s.network||{}; ["meetings","people","steps","interest"].forEach(function(k){ s.network[k]=s.network[k]||[]; }); s.network.syncedAt=s.network.syncedAt||0;
+  s.prefs=s.prefs||{}; s.prefsMeta=s.prefsMeta||{};
   s.outreach=s.outreach||{companies:[],contacts:[],meetings:[]};
   s.outreach.companies=s.outreach.companies||[]; s.outreach.contacts=s.outreach.contacts||[]; s.outreach.meetings=s.outreach.meetings||[];
   s.radar=s.radar||{deals:[],theses:[],pulses:[]};
@@ -2037,6 +2166,12 @@ var out=emptyState();
 out.notes.notebooks=mergeCollection(local.notes.notebooks, remote.notes.notebooks);
 out.notes.pages =mergeCollection(local.notes.pages, remote.notes.pages);
 out.tracker.tasks =mergeCollection(local.tracker.tasks, remote.tracker.tasks);
+out.tracker.events=mergeCollection(local.tracker.events, remote.tracker.events);
+out.tracker.recurring=mergeCollection(local.tracker.recurring, remote.tracker.recurring);
+out.tracker.calSyncedAt=Math.max(local.tracker.calSyncedAt||0, remote.tracker.calSyncedAt||0);
+["meetings","people","steps","interest"].forEach(function(k){ out.network[k]=mergeCollection((local.network||{})[k], (remote.network||{})[k]); });
+out.network.syncedAt=Math.max((local.network||{}).syncedAt||0, (remote.network||{}).syncedAt||0);
+var pf=mergeMap(local.prefs, local.prefsMeta, remote.prefs, remote.prefsMeta); out.prefs=pf.map; out.prefsMeta=pf.meta;
 var dn=mergeMap(local.tracker.dayNotes, local.tracker.dayNotesMeta, remote.tracker.dayNotes, remote.tracker.dayNotesMeta);
 out.tracker.dayNotes=dn.map; out.tracker.dayNotesMeta=dn.meta;
 out.outreach.companies=mergeCollection(local.outreach.companies, remote.outreach.companies);
@@ -2066,7 +2201,8 @@ function prune(s){
 var cut=now()-45*86400000;
 function sweep(arr){ if(!arr) return; for(var i=arr.length-1;i>=0;i--){ var r=arr[i]; if(r && r.deleted && (r.updated||0)<cut) arr.splice(i,1); } }
 if(s && s.notes){ sweep(s.notes.notebooks); sweep(s.notes.pages); }
-if(s && s.tracker){ sweep(s.tracker.tasks); }
+if(s && s.tracker){ sweep(s.tracker.tasks); sweep(s.tracker.events); sweep(s.tracker.recurring); }
+if(s && s.network){ sweep(s.network.meetings); sweep(s.network.people); sweep(s.network.steps); sweep(s.network.interest); }
 if(s && s.outreach){ sweep(s.outreach.companies); sweep(s.outreach.contacts); sweep(s.outreach.meetings); }
 if(s && s.radar){ sweep(s.radar.deals); sweep(s.radar.theses); sweep(s.radar.pulses); }
 if(s && s.reads){ sweep(s.reads.items); }
@@ -2096,7 +2232,7 @@ CORE.outreachWeek=outreachWeek;
 var LS_STATE="workspace_state_v3";
 var LS_SET="workspace_settings_v1";
 var GIST_FILE="workspace.json";
-var state=null, settings=null, syncStatus="off";
+var state=null, settings=null, syncStatus="off", syncErr="";
 var ui={ view:"week", week:weekKey(new Date()), notesSel:{nb:null,sec:null,page:null}, sidebar:false, paneW:{sec:216,pages:288}, panesHidden:false, focusMode:false, theme:"system", rail:"study", weekMode:"board", wkDay:null, calRange:null, calZoom:52, lastLane:"monitoring" };
 /* late-bound UI hooks (UIKIT/SHELL register these on window.__ws) */
 function toast(msg,isErr){ if(W.toast) W.toast(msg,isErr); }
@@ -2130,7 +2266,7 @@ function pushSoon(){
 }
 
 /* ---- sync (e3 verbatim) ---- */
-function setSync(s, note){ syncStatus=s; var el=$("#syncchip"); if(el){ el.querySelector(".syncdot").className="syncdot "+s;
+function setSync(s, note){ syncStatus=s; if(s==="on") syncErr=""; if(W.onSync) try{ W.onSync(s); }catch(e){} var el=$("#syncchip"); if(el){ el.querySelector(".syncdot").className="syncdot "+s;
 el.querySelector("span.lbl").textContent=note||({off:"Sync off",on:"Synced",busy:"Syncing…",err:"Sync error"}[s]); } }
 function gistHeaders(){ return {"Authorization":"Bearer "+settings.gistToken,"Accept":"application/vnd.github+json","Content-Type":"application/json"}; }
 /* v10.2 — chunked sync. Above ~900KB the Gist API truncates file content and forces a
@@ -2171,7 +2307,7 @@ return true;
 });
 });
 })
-.catch(function(e){ setSync("err", "Sync error"); console.warn(e); return "error"; });
+.catch(function(e){ syncErr=String(e&&e.message||e); setSync("err", "Sync error"); console.warn(e); return "error"; });
 }
 function applyRemote(txt){
 try{ var remote=C.migrate(JSON.parse(txt));
@@ -2199,7 +2335,7 @@ _pushing=true; setSync("busy","Saving…");
 var body=JSON.stringify({files:gistFilesFor(JSON.stringify(C.prune(state)))});
 return fetch("https://api.github.com/gists/"+encodeURIComponent(settings.gistId),{method:"PATCH",headers:gistHeaders(),body:body})
 .then(function(r){ if(!r.ok) throw new Error("Gist write "+r.status); settings.lastSync=C.now(); persistSettings(); setSync("on","Synced"); })
-.catch(function(e){ setSync("err","Sync error"); console.warn(e); })
+.catch(function(e){ syncErr=String(e&&e.message||e); setSync("err","Sync error"); console.warn(e); })
 .then(function(){ _pushing=false; if(_pushAgain){ _pushAgain=false; push(); } });
 }
 function syncNow(){
@@ -2287,9 +2423,91 @@ return mdLiteCore(body);
 }
 
 /* ---- applyCommand + processInbox (e3 verbatim) ---- */
+/* ---- v10.6 — Outlook calendar sync · Network (from Outlook + Affinity) · synced prefs ----
+   Claude (in a chat or a scheduled run) reads Outlook/Affinity and calls
+   window.__WS.applyCommand({type:"calsync"|"network_sync"|"pref", …}) in a browser tab,
+   then persistLocal()+push(). The app never talks to Microsoft or Affinity itself. */
+function hashStr(s){
+var a=5381, b=52711; s=String(s==null?"":s);
+for(var i=0;i<s.length;i++){ var c=s.charCodeAt(i); a=((a<<5)+a)^c; b=((b<<5)+b)^c; a|=0; b|=0; }
+return (a>>>0).toString(36)+(b>>>0).toString(36);
+}
+var DAYKEYS=["mon","tue","wed","thu","fri","sat","sun"];
+function clip(v,n){ return String(v==null?"":v).slice(0,n); }
+function evFromCmd(e){
+if(!e || !/^\d{4}-\d{2}-\d{2}$/.test(String(e.date||""))) return null;
+var d=parseLocal(e.date), allDay=!!e.allDay;
+var hhmm=function(v){ var m=/^(\d{1,2}):(\d{2})/.exec(String(v||"")); return m?(+m[1]<10?"0":"")+(+m[1])+":"+m[2]:null; };
+return { id:"ol:"+hashStr(e.oid?e.oid+"|"+e.date:(e.title||"")+"|"+e.date+"|"+(e.start||"")), src:"outlook",
+week:weekKey(d), day:DAYKEYS[(d.getDay()+6)%7], date:e.date,
+start:allDay?null:hhmm(e.start), end:allDay?null:hhmm(e.end), allDay:allDay,
+title:clip(e.title||"(no title)",160).trim(), location:clip(e.location,120), organizer:clip(e.organizer,80),
+kind:clip(e.kind||"meeting",20), tentative:!!e.tentative, mine:!!e.mine, link:clip(e.link,600),
+people:(Array.isArray(e.people)?e.people:[]).slice(0,8).map(function(p){ return clip(p,60); }) };
+}
+var EV_FIELDS=["date","start","end","allDay","title","location","organizer","kind","tentative","mine","link"];
+function sameEv(a,b){
+for(var i=0;i<EV_FIELDS.length;i++){ var k=EV_FIELDS[i]; if((a[k]||"")!==(b[k]||"")) return false; }
+return JSON.stringify(a.people||[])===JSON.stringify(b.people||[]);
+}
+function tombstone(r){ var keep={id:r.id,week:r.week,deleted:true,updated:now()}; Object.keys(r).forEach(function(k){ delete r[k]; }); Object.assign(r,keep); }
+/* calsync — replace the Outlook events of the given week(s) with exactly what was read */
+function calSync(cmd){
+var incoming=(Array.isArray(cmd.events)?cmd.events:[]).map(evFromCmd).filter(Boolean);
+var weeks={}; (Array.isArray(cmd.weeks)?cmd.weeks:[cmd.week]).forEach(function(w){ if(w) weeks[weekKey(parseLocal(w))]=1; });
+incoming.forEach(function(e){ weeks[e.week]=1; });
+var evs=state.tracker.events=state.tracker.events||[];
+var byId={}; evs.forEach(function(r){ byId[r.id]=r; });
+var seen={}, added=0, changed=0, removed=0;
+incoming.forEach(function(e){
+if(seen[e.id]) return; seen[e.id]=1;
+var cur=byId[e.id];
+if(cur && !cur.deleted && sameEv(cur,e)) return;
+e.updated=now();
+if(cur){ Object.keys(cur).forEach(function(k){ delete cur[k]; }); Object.assign(cur,e); changed++; }
+else { evs.push(e); byId[e.id]=e; added++; }
+});
+evs.forEach(function(r){ if(!r.deleted && weeks[r.week] && !seen[r.id]){ tombstone(r); removed++; } });
+/* keep the calendar window bounded: events older than 6 weeks retire */
+var cut=addDays(weekKey(new Date()),-42);
+evs.forEach(function(r){ if(!r.deleted && r.week<cut) tombstone(r); });
+state.tracker.calSyncedAt=now();
+return "Outlook: "+Object.keys(weeks).length+" week(s) · +"+added+" ~"+changed+" −"+removed;
+}
+/* network_sync — upsert by id; never clobber what you set in the app (done, skipped, snoozes, cadences) */
+var NET_USER={meetings:["loggedManual","skipped"],people:["snoozeUntil","cadenceUser","dismissed"],steps:["done","doneAt","dismissed","taskId"],interest:["dismissed"]};
+function networkSync(cmd){
+var net=state.network=state.network||{meetings:[],people:[],steps:[],interest:[],syncedAt:0};
+var counts=[];
+["meetings","people","steps","interest"].forEach(function(coll){
+var list=Array.isArray(cmd[coll])?cmd[coll]:null; if(!list) return;
+var arr=net[coll]=net[coll]||[], byId={}, n=0;
+arr.forEach(function(r){ byId[r.id]=r; });
+list.forEach(function(x){
+if(!x || !x.id) return;
+var cur=byId[x.id], rec={};
+Object.keys(x).forEach(function(k){ if(NET_USER[coll].indexOf(k)<0) rec[k]=x[k]; });
+if(cur){
+var diff=Object.keys(rec).some(function(k){ return JSON.stringify(cur[k])!==JSON.stringify(rec[k]); });
+if(!diff && !cur.deleted) return;
+Object.keys(rec).forEach(function(k){ cur[k]=rec[k]; }); delete cur.deleted; cur.updated=now(); n++;
+}else{ rec.updated=now(); arr.push(rec); byId[rec.id]=rec; n++; }
+});
+if(Array.isArray(cmd.remove)) cmd.remove.forEach(function(id){ var r=byId[id]; if(r && !r.deleted){ r.deleted=true; r.updated=now(); } });
+counts.push(n+" "+coll);
+});
+net.syncedAt=now();
+return "Network: "+counts.join(", ");
+}
+function getPref(k,def){ var p=state&&state.prefs||{}; return Object.prototype.hasOwnProperty.call(p,k)?p[k]:def; }
+function setPref(k,v){ state.prefs=state.prefs||{}; state.prefsMeta=state.prefsMeta||{}; state.prefs[k]=v; state.prefsMeta[k]=now(); }
 function applyCommand(cmd){
 if(!cmd || !cmd.type) return null;
 var t=String(cmd.type).toLowerCase();
+/* ---- v10.6 Outlook calendar sync · Network (Affinity) · synced prefs ---- */
+if(t==="calsync") return calSync(cmd);
+if(t==="network_sync") return networkSync(cmd);
+if(t==="pref"){ if(!cmd.key) return null; setPref(String(cmd.key),cmd.value); return "setting "+cmd.key; }
 if(t==="task"){
 var lanes=["monitoring","initiatives","support","other"];
 var lane=lanes.indexOf(cmd.lane)>=0?cmd.lane:"monitoring";
@@ -2421,7 +2639,7 @@ try{
 var arr=JSON.parse(inboxFile.content||"[]");
 if(!Array.isArray(arr)||!arr.length) return;
 state.processedInbox=state.processedInbox||[];
-var KNOWN=["task","contact","note","complete_task","complete","deal","thesis","pulse","read","briefing","meeting"];
+var KNOWN=["task","contact","note","complete_task","complete","deal","thesis","pulse","read","briefing","meeting","calsync","network_sync","pref"];
 var applied=[];
 arr.forEach(function(cmd){
 if(cmd && cmd.id!=null && state.processedInbox.indexOf(cmd.id)<0){
@@ -2704,7 +2922,7 @@ if(W.toast) W.toast(monthLabel(ym)+" in review compiled → Notes · Reviews",{d
 var ENG={
 get state(){return state;}, set state(v){state=v;},
 get settings(){return settings;}, set settings(v){settings=v;},
-get syncStatus(){return syncStatus;},
+get syncStatus(){return syncStatus;}, get syncError(){return syncErr;}, getPref:function(k,d){ return getPref(k,d); }, setPref:function(k,v){ setPref(k,v); }, hashStr:hashStr,
 ui:ui,
 loadLocal:loadLocal, loadSettings:loadSettings, persistLocal:persistLocal, persistSettings:persistSettings,
 save:save, touch:touch, setSync:setSync, pull:pull, push:push, pushSoon:pushSoon, applyRemote:applyRemote,
@@ -3219,13 +3437,36 @@ var W=window.__ws, h=W.h, $=W.$, $$=W.$$, icon=W.icon, ui=W.ui, ENG=W.eng, C=W.c
 var NAV=[
 {v:"week",label:"Week",ic:"board",kbd:"⌘1"},
 {v:"notes",label:"Notes",ic:"note",kbd:"⌘2"},
-{v:"outreach",label:"Outreach",ic:"users",kbd:"⌘3"},
+{v:"network",label:"Network",ic:"users",kbd:"⌘3"},
 {v:"radar",label:"Deal Radar",ic:"radar",kbd:"⌘4"},
 {v:"reads",label:"Reads",ic:"book",kbd:"⌘5"},
 {v:"assistant",label:"Assistant",ic:"sparkle",kbd:"⌘6"}
 ];
 W.views=W.views||{};
 var themeBtn=null, themeLbl=null;
+/* v10.6 — sections can be paused (synced pref "paused": {radar:true, reads:true}); data is kept */
+function isPaused(v){ var p=ENG.state && ENG.getPref ? ENG.getPref("paused",{radar:true,reads:true}) : {}; return !!(p && p[v]); }
+function visibleNav(){ return NAV.filter(function(n){ return !isPaused(n.v); }); }
+function syncNavVisibility(){
+var vis=visibleNav();
+$$(".sb-item,.tb-item").forEach(function(el){ var v=el.dataset.view; if(!v||v==="settings") return; el.hidden=isPaused(v); });
+$$(".sb-item").forEach(function(el){ var k=el.querySelector("kbd"); if(!k) return; var i=vis.map(function(n){ return n.v; }).indexOf(el.dataset.view); k.textContent=i>=0?"⌘"+(i+1):""; });
+}
+/* v10.6 — sync health banner: a rejected token / missing gist is loud, not a grey dot */
+function syncBanner(){
+var old=$("#syncbanner"); if(old) old.remove();
+var err=ENG.syncError, st=ENG.syncStatus;
+if(st!=="err" || !err || !ENG.settings.gistToken) return;
+var code=(/(\d{3})/.exec(err)||[])[1], msg;
+if(code==="401"||code==="403") msg="Sync is off on this device — GitHub rejected its token ("+code+"). Your edits here are only saved on this device. Paste the token from a device that syncs into Settings → Sync.";
+else if(code==="404") msg="Sync can't find your Gist (404). Check the Gist ID in Settings → Sync matches your other devices.";
+else msg="Sync failed ("+err+"). This device may be offline or blocked — edits are kept here and will sync when it reconnects.";
+var b=h("div.sync-banner#syncbanner",{role:"alert"},icon("info",16),h("span.sb-msg",msg),
+h("button.btn.btn-sm.btn-secondary",{type:"button",onclick:function(){ ENG.syncNow(); }},"Retry"),
+h("button.btn.btn-sm.btn-ink",{type:"button",onclick:function(){ nav("settings"); }},"Open Settings"));
+var main=$("#main"); if(main) main.insertBefore(b,main.firstChild);
+}
+W.onSync=function(){ syncBanner(); };
 
 function buildShell(){
 var app=$("#app"); app.innerHTML="";
@@ -3293,6 +3534,8 @@ W.store.saveUI();
 var lastView=null, enterTimer=null;
 function render(){
 var el=$("#view"); if(!el) return;
+if(isPaused(ui.view)) ui.view="week";
+syncNavVisibility(); syncBanner();
 var v=W.views[ui.view]?ui.view:"week";
 var changed=lastView!==v;
 var doRender=function(){
@@ -3332,14 +3575,14 @@ if(mod && e.shiftKey && (e.key==="f"||e.key==="F")){
 if(ui.view==="notes" && W.views.notes && W.views.notes.toggleFocus){ e.preventDefault(); W.views.notes.toggleFocus(); }
 return;
 }
-if(mod && !e.shiftKey && !e.altKey && e.key>="1" && e.key<="6"){ e.preventDefault(); nav(NAV[+e.key-1].v); return; }
+if(mod && !e.shiftKey && !e.altKey && e.key>="1" && e.key<="6"){ var vn=visibleNav()[+e.key-1]; if(vn){ e.preventDefault(); nav(vn.v); } return; }
 if(e.key==="Escape"){ if(W.layers.closeTop()) e.preventDefault(); return; }
 if(isTyping(e)||mod||e.altKey) return;
 if(e.key==="g"||e.key==="G"){ gArmed=Date.now(); return; }
 if(gArmed && Date.now()-gArmed<650){
-var map={w:"week",n:"notes",o:"outreach",r:"radar",b:"reads",a:"assistant",s:"settings"};
+var map={w:"week",n:"notes",o:"network",r:"radar",b:"reads",a:"assistant",s:"settings"};
 var k=e.key.toLowerCase();
-if(map[k]){ e.preventDefault(); gArmed=0; nav(map[k]); return; }
+if(map[k] && !isPaused(map[k])){ e.preventDefault(); gArmed=0; nav(map[k]); return; }
 gArmed=0;
 }
 if(e.key==="?"){ e.preventDefault(); W.shell.shortcuts(); return; }
@@ -3349,13 +3592,13 @@ if(vw && vw.newItem){ e.preventDefault(); vw.newItem(); }
 return;
 }
 });
-W.shell={init:function(){ buildShell(); },nav:nav,toggleSidebar:toggleSidebar,syncThemeUI:syncThemeUI,updateNav:updateNav,shortcuts:shortcutsOverlay,NAV:NAV};
+W.shell={init:function(){ buildShell(); syncNavVisibility(); },nav:nav,isPaused:isPaused,visibleNav:visibleNav,toggleSidebar:toggleSidebar,syncThemeUI:syncThemeUI,updateNav:updateNav,shortcuts:shortcutsOverlay,NAV:NAV};
 
 /* ---- shortcuts overlay ("?") ---- */
 function shortcutsOverlay(){
 var GROUPS=[
 {t:"General",rows:[["Command palette","⌘ K"],["Toggle sidebar","⌘ B"],["Settings","⌘ ,"],["This overlay","?"],["Close / back","Esc"]]},
-{t:"Navigate",rows:[["Week / Notes / Outreach / Radar / Reads / Assistant","⌘ 1-6"],["Go to week","G W"],["Go to notes","G N"],["Go to outreach","G O"],["Go to deal radar","G R"],["Go to reads (briefings)","G B"],["Go to assistant","G A"],["Go to settings","G S"]]},
+{t:"Navigate",rows:[["Sections in sidebar order","⌘ 1-6"],["Go to week","G W"],["Go to notes","G N"],["Go to network","G O"],["Go to assistant","G A"],["Go to settings","G S"]]},
 {t:"Week",rows:[["New task","N"],["Quick-add in lane","↵"],["Complete task","Click ◻"],["Drag between lanes","Hold + drag"]]},
 {t:"Notes",rows:[["New page","N"],["Focus mode","⌘ ⇧ F"],["Toggle list panes","⌘ \\"],["Insert block","/"],["Link a page","[["],["Text size","⌘ ⇧ > <"],["Title / Heading / Sub","⌘ ⌥ 1-3"],["Normal text","⌘ ⇧ N"],["Paste as plain text","⌘ ⇧ V"],["Table menu","Right-click cell"],["Move page/section up·down","⌥ ↑ ↓"],["Exit callout / code","⌘ ↵"]]}
 ];
@@ -3397,17 +3640,14 @@ return score-Math.floor(s.length/8);
 }
 function baseItems(){
 var items=[];
-W.shell.NAV.forEach(function(n){
-items.push({group:"Views",label:"Go to "+n.label,ic:n.ic,kbd:n.kbd,id:"v:"+n.v,run:function(){ W.shell.nav(n.v); }});
+(W.shell.visibleNav?W.shell.visibleNav():W.shell.NAV).forEach(function(n,i){
+items.push({group:"Views",label:"Go to "+n.label,ic:n.ic,kbd:"⌘"+(i+1),id:"v:"+n.v,run:function(){ W.shell.nav(n.v); }});
 });
 items.push({group:"Views",label:"Go to Settings",ic:"settings",kbd:"⌘,",id:"v:settings",run:function(){ W.shell.nav("settings"); }});
 items.push({group:"Actions",label:"New task",ic:"plus",kbd:"N",id:"a:task",run:function(){ W.shell.nav("week"); if(W.views.week.newItem) W.views.week.newItem(); }});
 items.push({group:"Actions",label:"New page",ic:"note",id:"a:page",run:function(){ W.shell.nav("notes"); if(W.views.notes.newItem) W.views.notes.newItem(); }});
-items.push({group:"Actions",label:"New contact",ic:"users",id:"a:contact",run:function(){ W.shell.nav("outreach"); if(W.views.outreach.newItem) W.views.outreach.newItem(); }});
-items.push({group:"Actions",label:"New deal (radar)",ic:"radar",id:"a:deal",run:function(){ W.shell.nav("radar"); if(W.views.radar&&W.views.radar.newItem) W.views.radar.newItem(); }});
-items.push({group:"Actions",label:"Log a meeting",ic:"calendar",id:"a:meet",run:function(){ W.shell.nav("outreach"); if(W.views.outreach.logMeeting) W.views.outreach.logMeeting(); }});
-items.push({group:"Actions",label:"Export outreach to Excel",ic:"download",id:"a:orx",run:function(){ W.shell.nav("outreach"); setTimeout(function(){ var b=document.querySelector('.or-head [aria-label="Download as Excel"]'); if(b) b.click(); },50); }});
-items.push({group:"Actions",label:"Copy weekly brief",ic:"copy",id:"a:brief",run:function(){ if(W.views.outreach && W.views.outreach.copyBrief) W.views.outreach.copyBrief(); }});
+if(!(W.shell.isPaused&&W.shell.isPaused("radar"))) items.push({group:"Actions",label:"New deal (radar)",ic:"radar",id:"a:deal",run:function(){ W.shell.nav("radar"); if(W.views.radar&&W.views.radar.newItem) W.views.radar.newItem(); }});
+items.push({group:"Actions",label:"Old outreach log (archive)",ic:"users",id:"a:orarch",run:function(){ W.shell.nav("outreach"); }});
 items.push({group:"Actions",label:"Toggle dark mode",ic:(W.theme.resolved()==="dark"?"sun":"moon"),id:"a:theme",run:function(){ W.theme.apply(W.theme.resolved()==="dark"?"light":"dark"); }});
 items.push({group:"Actions",label:"Carry forward incomplete tasks",ic:"arrow-r",id:"a:carry",run:function(){ W.shell.nav("week"); if(W.views.week.carryForward) W.views.week.carryForward(); }});
 items.push({group:"Actions",label:"Sync now",ic:"external",id:"a:sync",run:function(){ ENG.syncNow(); }});
@@ -3587,27 +3827,29 @@ if(withFlip) W.flip(el,f); else f();
 }
 
 function render(el){
+materialize(ui.week);
 var tasks=weekTasks();
 var total=tasks.length, done=tasks.filter(function(t){return t.status==="Done";}).length;
 var open=total-done, pct=total?Math.round(done/total*100):0;
 var thisWK=C.weekKey(new Date()), nextWK=C.addDays(thisWK,7);
 /* header */
 var ring=ringSVG(pct);
-var head=h("header.view-head.week-head",
+var head=h("header.view-head.week-head",{class:ui.weekMode!=="board"?"compact":null},
 h("div.vh-row",
 h("h1.vh-title","Weekly Actions"),
 h("div.vh-actions",
 h("div.kpis",{"aria-label":"Progress"},
 h("span.kpi.tnum",h("b",String(open))," open"),h("span.kpi-dot"),
 h("span.kpi.tnum",h("b",String(done))," done"),h("span.kpi-dot"),
-h("span.kpi.tnum",h("b",pct+"%")),ring))),
+h("span.kpi.tnum",h("b",pct+"%")),ring),
+h("button.btn.btn-ink.wk-new-m",{type:"button","aria-label":"New task",onclick:function(){ openTaskModal(null,{}); }},icon("plus",17)))),
 h("div.week-sub",
 h("div.wk-switch",
 h("button.wk-arrow",{type:"button","aria-label":"Previous week",onclick:function(){ ui.week=C.addDays(ui.week,-7); W.render(); }},icon("chevron-l",15)),
 W.segmented([{v:thisWK,label:"This Week"},{v:nextWK,label:"Next Week"}],ui.week,function(v){ ui.week=v; W.render(); }),
 h("button.wk-arrow",{type:"button","aria-label":"Next week",onclick:function(){ ui.week=C.addDays(ui.week,7); W.render(); }},icon("chevron-r",15))),
 h("span.week-label.tnum",C.fmtWeek(ui.week)),
-h("div.wk-mode",W.segmented(MODES,ui.weekMode,function(v){ ui.weekMode=v; if(W.store) W.store.saveUI(); rrKeep(); })),
+h("div.wk-mode",(function(sg){ $$(".seg-btn",sg).forEach(function(b,i){ b.setAttribute("aria-label",MODES[i].label); }); return sg; })(W.segmented(MODES,ui.weekMode,function(v){ ui.weekMode=v; if(W.store) W.store.saveUI(); rrKeep(); }))),
 h("div.vh-actions",
 h("button.btn.btn-ghost",{type:"button",onclick:function(){ openDayNotes(); }},icon("note",16),"Notes"),
 h("button.btn.btn-ghost",{type:"button",onclick:function(){ openBrainDump(); }},icon("sparkle",16),"Brain dump"),
@@ -3799,6 +4041,10 @@ var fCat=sel(C.CATEGORIES,val.category,"Category");
 var fLane=sel(C.LANES.map(function(L){return {v:L.id,l:L.label};}),val.lane,"Lane");
 var fDay=sel([{v:"",l:"Anytime"}].concat(C.DAYS.map(function(x){return {v:x.key,l:x.label};})),val.day,"Day");
 var fWeek=sel(weekOpts,val.week,"Week");
+var curRule=t&&t.rid?findRule(t.rid):null;
+var fRepeat=sel(repeatOptions(val.day,val.week),curRule?curRule.pattern:"","Repeats");
+function refreshRepeat(){ var v=fRepeat.value, opts=repeatOptions(fDay.value,fWeek.value); fRepeat.innerHTML=""; opts.forEach(function(o){ var op=h("option",{value:o.v},o.l); if(o.v===v) op.selected=true; fRepeat.appendChild(op); }); }
+fDay.addEventListener("change",refreshRepeat); fWeek.addEventListener("change",refreshRepeat);
 var fNotes=h("textarea.input",{rows:"3",placeholder:"Notes…","aria-label":"Notes"},val.notes);
 if(isNew && d.task) setTimeout(function(){ try{ var n=fTask.value.length; fTask.setSelectionRange(n,n); }catch(e){} },60); /* v10.4: slot-click prefill → caret after the time */
 p.body.appendChild(h("div.form-grid",
@@ -3809,7 +4055,8 @@ h("div.field",h("label","Priority"),fPri),
 h("div.field",h("label","Category"),fCat),
 h("div.field",h("label","Lane"),fLane),
 h("div.field",h("label","Day"),fDay),
-h("div.field.span2",h("label","Week"),fWeek),
+h("div.field",h("label","Week"),fWeek),
+h("div.field",h("label","Repeats"),fRepeat),
 h("div.field.span2",h("label","Notes"),fNotes)));
 function commit(){
 var title=fTask.value.trim();
@@ -3818,10 +4065,12 @@ if(isNew){
 ENG.applyCommand({type:"task",task:title,lane:fLane.value,day:fDay.value,week:fWeek.value,
 company:fCompany.value,status:fStatus.value,priority:fPri.value,category:fCat.value,notes:fNotes.value});
 var ts=st.tracker.tasks; ts[ts.length-1].order=maxOrder(fLane.value)+10;
+if(fRepeat.value) applyRepeat(ts[ts.length-1],fRepeat.value);
 }else{
 t.task=title; t.company=fCompany.value; t.status=fStatus.value; t.priority=fPri.value;
 t.category=fCat.value; t.lane=fLane.value; t.day=fDay.value||null; t.week=fWeek.value; t.notes=fNotes.value;
 ENG.touch(t);
+if(fRepeat.value || t.rid) applyRepeat(t,fRepeat.value);
 }
 ENG.save(false); close(); rr(true);
 }
@@ -4121,12 +4370,46 @@ return out;
 function fmtMin(n){ var hr=Math.floor(n/60), mi=n%60; return hr+":"+(mi<10?"0":"")+mi; }
 function fmtRange(x){ return x.hasEnd?fmtMin(x.start)+"–"+fmtMin(x.end):fmtMin(x.start); }
 function fmtDur(n){ var hr=Math.floor(n/60), mi=n%60; return (hr?hr+" h":"")+(hr&&mi?" ":"")+(mi?mi+" min":""); }
-function weekItems(){
-return weekTasks().map(function(t){
+function taskItem(t){
 var w=parseWhen(t.task), day=t.day||w.day||null;
 return {t:t, w:w, day:day, start:w.start, end:w.start==null?null:(w.end!=null?w.end:w.start+DEF_MIN), hasEnd:w.end!=null};
+}
+function weekItems(wk){ wk=wk||ui.week; return ENG.state.tracker.tasks.filter(function(t){ return t.week===wk && !t.deleted; }).map(taskItem); }
+/* v10.6 — Outlook events (read-only, synced by Claude via `calsync`) */
+function hmMin(s){ var m=/^(\d{1,2}):(\d{2})/.exec(String(s||"")); return m?(+m[1]*60+(+m[2])):null; }
+function eventItems(wk){
+wk=wk||ui.week;
+return (ENG.state.tracker.events||[]).filter(function(e){ return !e.deleted && e.week===wk; }).map(function(e){
+var st=e.allDay?null:hmMin(e.start), en=e.allDay?null:hmMin(e.end);
+if(st!=null && (en==null||en<=st)) en=Math.min(1440,st+DEF_MIN);
+return {ev:e, t:null, w:{text:e.title}, day:e.day, start:st, end:en, hasEnd:true};
 });
 }
+var MATCH_STOP={"with":1,"and":1,"the":1,"for":1,"from":1,"meeting":1,"call":1,"anishka":1,"reddy":1,"octopus":0};
+function matchToks(s){ return String(s||"").toLowerCase().replace(/[^a-z0-9]+/g," ").split(" ").filter(function(w){ return w.length>=3 && !MATCH_STOP[w]; }); }
+/* an Outlook event and a task that are clearly the same thing (same day, overlapping, a shared
+   meaningful word) show once — as the task, which you can tick — with an "in Outlook" mark */
+function linkEvents(tasks,evs){
+evs.forEach(function(x){
+if(x.start==null) return;
+var et=matchToks(x.w.text), best=null;
+tasks.forEach(function(y){
+if(y.day!==x.day || y.start==null || y.outlook) return;
+var ov=Math.min(x.end,y.end)-Math.max(x.start,y.start); if(ov<=0) return;
+var shorter=Math.min(x.end-x.start,y.end-y.start), tt=matchToks(y.w.text);
+var shared=et.filter(function(w){ return tt.indexOf(w)>=0; }).length;
+if(!shared) return;
+if(x.start===y.start || ov>=shorter*0.5){ if(!best || shared>best.s) best={y:y,s:shared}; }
+});
+if(best){ x.dup=best.y; best.y.outlook=x.ev; }
+});
+}
+function calItems(wk){
+var ts=weekItems(wk), es=eventItems(wk);
+linkEvents(ts,es);
+return {tasks:ts, events:es, all:ts.concat(es.filter(function(x){ return !x.dup; }))};
+}
+function ord(x){ return x.t?orderOf(x.t):-1; }
 function dateFor(key){ return C.addDays(ui.week,dayIdx(key)); }
 function todayKey(){ /* weekday key of today if today is inside the shown week */
 if(C.weekKey(new Date())!==ui.week) return null;
@@ -4136,7 +4419,7 @@ function nowMin(){ var d=new Date(); return d.getHours()*60+d.getMinutes(); }
 function visibleDays(items){
 return ALL_DAYS.filter(function(d,i){ return i<5 || items.some(function(x){ return x.day===d.key; }); });
 }
-function byStart(a,b){ return a.start-b.start || orderOf(a.t)-orderOf(b.t); }
+function byStart(a,b){ return a.start-b.start || ord(a)-ord(b); }
 function laneLabel(id){ var L=C.LANES.filter(function(x){return x.id===id;})[0]; return L?L.label:""; }
 /* scroll-preserving local re-render (the minute tick + ticks from these views) */
 function rrKeep(){
@@ -4176,6 +4459,7 @@ b.addEventListener("click",function(e){ e.stopPropagation(); quickToggle(t); });
 return b;
 }
 function chipFor(x){
+if(x.ev) return evChip(x);
 var t=x.t;
 var c=h("div.wcal-chip.lc",{dataset:{lane:t.lane||"monitoring",id:t.id},role:"button",tabindex:"0","data-tip":t.task+" — drag onto the grid to give it a time"},
 h("span.dot"),x.start!=null?h("span.ev-time",fmtRange(x)):null,h("span.ct",x.w.text));
@@ -4187,7 +4471,7 @@ return c;
 /* side-by-side columns for overlapping blocks (Outlook layout); a block also
    widens to the right across free columns so text gets as much room as possible */
 function layoutDay(list){
-list.sort(function(a,b){ return a.start-b.start || (b.end-b.start)-(a.end-a.start) || orderOf(a.t)-orderOf(b.t); });
+list.sort(function(a,b){ return a.start-b.start || (b.end-b.start)-(a.end-a.start) || ord(a)-ord(b); });
 var cluster=[], clusterEnd=-1;
 function flush(){
 var cols=[];
@@ -4320,7 +4604,7 @@ return a.getDate()+" "+MONTHS[a.getMonth()].slice(0,3)+" – "+b.getDate()+" "+M
 
 /* ---- render ---- */
 function renderCal(el){
-var items=weekItems(), days=calDays(items), tk=todayKey(), hp=calZoom(), pxm=hp/60, r=calRange();
+var CI=calItems(), items=CI.tasks, days=calDays(CI.all), tk=todayKey(), hp=calZoom(), pxm=hp/60, r=calRange();
 var wrap=h("section.wcal",{"aria-label":"Calendar",dataset:{range:r}});
 var first=C.parseLocal(dateFor(days[0].key)), last=C.parseLocal(dateFor(days[days.length-1].key));
 var title=r==="day"?ALL_DAYS[dayIdx(days[0].key)].full+" "+first.getDate()+" "+MONTHS[first.getMonth()]+" "+first.getFullYear():rangeLabel(first,last);
@@ -4334,7 +4618,9 @@ h("div.wcal-tools",
 h("div.wcal-range",W.segmented([{v:"day",label:"Day",tip:"Day (1)"},{v:"work",label:"Work week",tip:"Work week (2)"},{v:"week",label:"Week",tip:"Week (3)"}],r,setRange)),
 h("div.wcal-zoom",
 h("button.icon-btn",{type:"button","aria-label":"Zoom out","data-tip":"Zoom out (−)",onclick:function(){ zoomCal(-1); }},icon("minus",14)),
-h("button.icon-btn",{type:"button","aria-label":"Zoom in","data-tip":"Zoom in (+)",onclick:function(){ zoomCal(1); }},icon("plus",14))))));
+h("button.icon-btn",{type:"button","aria-label":"Zoom in","data-tip":"Zoom in (+)",onclick:function(){ zoomCal(1); }},icon("plus",14))),
+h("button.icon-btn.wcal-bell",{type:"button","aria-label":remindersOn()?"Turn reminders off":"Turn reminders on","aria-pressed":String(remindersOn()),"data-tip":remindersOn()?"Reminders on — 5 min before each block":"Remind me 5 min before each block",onclick:function(){ setReminders(!remindersOn()); rrKeep(); }},icon("clock",15)),
+h("span.wcal-sync",{"data-tip":"Outlook meetings are added by Claude — ask “sync my Outlook” to refresh"},icon("calendar",12),ENG.state.tracker.calSyncedAt?"Outlook · "+relAgo(ENG.state.tracker.calSyncedAt):"Outlook not synced yet"))));
 var floating=items.filter(function(x){ return !x.day; }).sort(function(a,b){ return (a.start==null?1e4:a.start)-(b.start==null?1e4:b.start); });
 if(floating.length) wrap.appendChild(h("div.wcal-float",h("span.wcal-flabel","Anytime this week"),floating.map(chipFor)));
 var cols="grid-template-columns:var(--gut) repeat("+days.length+",minmax(0,1fr))";
@@ -4342,13 +4628,14 @@ var inner=h("div.wcal-inner",{style:"--cols:"+days.length+";--hr:"+hp+"px"});
 /* day headers (click → that day) */
 inner.appendChild(h("div.wcal-row.wcal-head",{style:cols},h("div.wcal-gut"),days.map(function(d){
 var dt=C.parseLocal(dateFor(d.key)), n=items.filter(function(x){ return x.day===d.key; }), open=n.filter(function(x){ return x.t.status!=="Done"; }).length;
-return h("button.wcal-dh",{type:"button",class:d.key===tk?"today":null,"data-tip":r==="day"?null:"Open "+ALL_DAYS[dayIdx(d.key)].full,
+var load=dayLoad(CI.all,d.key), heavy=load>8.5*60;
+return h("button.wcal-dh",{type:"button",class:(d.key===tk?"today":"")+(heavy?" heavy":""),style:"--load:"+Math.min(1,load/(9*60)),"data-tip":fmtLoad(load)+" booked"+(n.length?" · "+(open?open+" open task"+(open===1?"":"s"):"all tasks done"):"")+(r==="day"?"":" · click to open "+ALL_DAYS[dayIdx(d.key)].full),
 onclick:function(){ if(calRange()==="day") return; ui.calRange="day"; CAL.dayFocus={week:ui.week,day:d.key}; rrKeep(); }},
 h("span.dn",r==="day"?ALL_DAYS[dayIdx(d.key)].full:d.label),h("span.dd",String(dt.getDate())),
-n.length?h("span.n.tnum",open?open+" left":"all done"):null);
+h("span.n.tnum",fmtLoad(load)),h("span.wcal-load",{"aria-hidden":"true"}));
 })));
 /* "No time" row — dated tasks without a time; also a drop target to clear a time */
-var untimed=items.filter(function(x){ return x.day && x.start==null; });
+var untimed=items.filter(function(x){ return x.day && x.start==null; }).concat(CI.events.filter(function(x){ return x.ev.allDay; }));
 var adCells=days.map(function(d){ return h("div.wcal-ad",{dataset:{day:d.key}},untimed.filter(function(x){ return x.day===d.key; }).map(chipFor)); });
 inner.appendChild(h("div.wcal-row.wcal-allday",{style:cols},h("div.wcal-gut","No time"),adCells));
 /* time grid (00:00–24:00, scrolls; working hours lit) */
@@ -4358,7 +4645,7 @@ for(var m=60;m<1440;m+=60) hours.appendChild(h("span.tnum",{style:"top:"+(m*pxm)
 var nm=nowMin(), todayShown=days.some(function(d){ return d.key===tk; });
 if(todayShown) hours.appendChild(h("span.wcal-nowlbl.tnum",{style:"top:"+(nm*pxm)+"px"},fmtMin(nm)));
 var body=h("div.wcal-row.wcal-body",{style:cols},hours);
-var timed=items.filter(function(x){ return x.day && x.start!=null && dayIdx(x.day)>=0; });
+var timed=CI.all.filter(function(x){ return x.day && x.start!=null && dayIdx(x.day)>=0; });
 var colEls=days.map(function(d){
 var col=h("div.wcal-col",{class:d.key===tk?"today":null,style:"height:"+height+"px",dataset:{day:d.key},"aria-label":ALL_DAYS[dayIdx(d.key)].full},
 h("div.wcal-off",{style:"top:0;height:"+(WORK0*pxm)+"px"}),h("div.wcal-off",{style:"top:"+(WORK1*pxm)+"px;bottom:0"}));
@@ -4399,11 +4686,12 @@ sc.style.height=Math.max(320,Math.min(hgt,1440*ctx.pxm))+"px";
 var sbw=sc.offsetWidth-sc.clientWidth; if(sc.parentNode) sc.parentNode.style.setProperty("--sbw",Math.max(0,sbw)+"px");
 }
 function calBlock(x,pxm){
+if(x.ev) return evBlock(x,pxm);
 var t=x.t, dur=x.end-x.start, ht=Math.max(dur*pxm-2,18), n=x.ncol||1, c=x.col||0, sp=x.span||1;
 var b=h("div.wcal-ev.lc",{role:"button",tabindex:"0",dataset:{lane:t.lane||"monitoring",id:t.id,col:String(c),ncol:String(n),span:String(sp)},
 "aria-label":x.w.text+", "+fmtRange(x),
 style:"top:"+(x.start*pxm+1)+"px;height:"+ht+"px;left:calc((100% - 6px) * "+c+" / "+n+" + 2px);width:calc((100% - 6px) * "+sp+" / "+n+" - 2px);--lines:"+Math.max(1,Math.floor((ht-21)/15))},
-h("div.ev-body",h("span.ev-title",x.w.text),h("span.ev-time.tnum",fmtRange(x),t.priority==="High"?h("span.ev-hi",{"aria-label":"High priority"}):null)),
+h("div.ev-body",h("span.ev-title",x.w.text),h("span.ev-time.tnum",fmtRange(x),t.priority==="High"?h("span.ev-hi",{"aria-label":"High priority"}):null,x.outlook?h("span.ev-ol",{"aria-label":"Also in Outlook","data-tip":"Also in Outlook"},icon("calendar",10)):null,t.rid?h("span.ev-ol",{"aria-label":"Repeats","data-tip":"Repeats"},icon("refresh",10)):null)),
 checkBtn(t,"ev-check"),
 ht>=26?h("span.ev-rz.top",{"aria-hidden":"true"}):null,
 h("span.ev-rz.bot",{"aria-hidden":"true"}));
@@ -4434,9 +4722,10 @@ if(e.button!==undefined && e.button!==0) return;
 if(CAL.drag) return;
 var tg=e.target;
 if(tg.closest(".ev-check,.wcal-bar,.wcal-dh,button,input,textarea,select,a")) return;
-var ev=tg.closest(".wcal-ev"), chip=tg.closest(".wcal-chip"), col=tg.closest(".wcal-col");
+var evtEl=tg.closest("[data-evt]"), ev=evtEl?null:tg.closest(".wcal-ev"), chip=evtEl?null:tg.closest(".wcal-chip"), col=tg.closest(".wcal-col");
 var d={ctx:ctx,x0:e.clientX,y0:e.clientY,x:e.clientX,y:e.clientY,pt:e.pointerType||"mouse",pid:e.pointerId,started:false,hadPop:CAL.popAtDown,t0:Date.now()};
-if(ev){ d.kind=tg.closest(".ev-rz.top")?"rz-top":(tg.closest(".ev-rz.bot")?"rz-bot":"move"); d.id=ev.dataset.id; d.el=ev; }
+if(evtEl){ d.kind="evt"; d.eid=evtEl.dataset.evt; d.el=evtEl; }
+else if(ev){ d.kind=tg.closest(".ev-rz.top")?"rz-top":(tg.closest(".ev-rz.bot")?"rz-bot":"move"); d.id=ev.dataset.id; d.el=ev; }
 else if(chip){ d.kind="chip"; d.id=chip.dataset.id; d.el=chip; }
 else if(col){ d.kind="create"; d.col=col; }
 else return;
@@ -4446,8 +4735,8 @@ d.min0=s&&!s.allday?s.min:0; d.day0=s?s.day:d.day;
 if(d.kind==="move") d.grab=(s&&!s.allday?s.min:d.start)-d.start;
 if(d.kind==="create"){ d.day0=col.dataset.day; d.lane=ui.lastLane||"monitoring"; d.text="New task"; }
 CAL.drag=d;
-if(d.pt==="touch"){ d.longT=setTimeout(function(){ if(CAL.drag===d && !d.started){ if(navigator.vibrate) try{ navigator.vibrate(8); }catch(x){} startDrag(d); } },LONG_MS); }
-else e.preventDefault(); /* no text selection; focus handled below */
+if(d.pt==="touch" && d.kind!=="evt"){ d.longT=setTimeout(function(){ if(CAL.drag===d && !d.started){ if(navigator.vibrate) try{ navigator.vibrate(8); }catch(x){} startDrag(d); } },LONG_MS); }
+else if(d.pt!=="touch") e.preventDefault(); /* no text selection; focus handled below */
 if(ev && d.pt!=="touch") try{ ev.focus({preventScroll:true}); }catch(x){}
 document.addEventListener("pointermove",calMove,{passive:false});
 document.addEventListener("pointerup",calUp);
@@ -4467,6 +4756,7 @@ var d=CAL.drag; if(!d || e.pointerId!==d.pid) return;
 d.x=e.clientX; d.y=e.clientY; d.alt=e.altKey||e.ctrlKey||e.metaKey;
 var dist=Math.abs(d.x-d.x0)+Math.abs(d.y-d.y0);
 if(!d.started){
+if(d.kind==="evt"){ if(dist>8) d.swipe=true; return; } /* Outlook blocks are read-only here */
 if(d.pt==="touch"){ if(dist>10){ clearTimeout(d.longT); d.swipe=true; } return; }
 if(dist<4) return;
 startDrag(d);
@@ -4565,6 +4855,7 @@ calClick(d); return;
 finishDrag(d);
 }
 function calClick(d){
+if(d.kind==="evt"){ var oe=findEvent(d.eid); if(oe) openEvPeek(d.el,oe); return; }
 if(d.kind==="create"){
 if(d.hadPop) return; /* that click only dismissed an open card */
 var st=Math.floor(d.min0/30)*30;
@@ -4652,9 +4943,13 @@ h("span.mchip-lane",{dataset:{lane:t.lane||"monitoring"}},h("span.dot"),laneLabe
 if(t.company && t.company!=="General") meta.appendChild(h("span.chip.chip-tag.co-chip",{style:"--coh:var(--jl-"+W.ui.hue(t.company)+")"},h("span.co-dot"),t.company));
 if(t.status!=="To Do") meta.appendChild(h("span.chip.chip-status",{class:ST_CLASS[t.status]||"st-todo"},t.status));
 if(t.priority==="High") meta.appendChild(h("span.tl-hi","High priority"));
+var linked=null; try{ calItems(t.week).tasks.forEach(function(y){ if(y.t===t && y.outlook) linked=y.outlook; }); }catch(e){}
+var rr0=t.rid?findRule(t.rid):null;
 var box=h("div.peek.lc",{dataset:{lane:t.lane||"monitoring"}},
 h("div.pk-title",x.w.text),
 h("div.pk-when.tnum",icon("clock",13),whenText(x)),
+linked?h("div.pk-when",icon("calendar",13),"Also in Outlook",linked.link?h("a.pk-link",{href:linked.link,target:"_blank",rel:"noopener"},"Open"):null):null,
+rr0?h("div.pk-when",icon("refresh",13),(repeatOptions(rr0.day,t.week).filter(function(o){ return o.v===rr0.pattern; })[0]||{l:"Repeats"}).l):null,
 meta,
 t.notes?h("div.pk-notes",t.notes.length>180?t.notes.slice(0,180)+"…":t.notes):null,
 h("div.pk-actions",
@@ -4730,7 +5025,7 @@ if(ti>=0){ var later=withItems.filter(function(k){ return dayIdx(k)>=ti; })[0]; 
 return withItems[0]||keys[0];
 }
 function renderLine(el){
-var items=weekItems(), days=visibleDays(items), sel=pickDay(days,items), tk=todayKey();
+var CI=calItems(), items=CI.tasks, days=visibleDays(CI.all), sel=pickDay(days,CI.all), tk=todayKey();
 var isToday=sel===tk, nm=nowMin();
 var wrap=h("section.wtl",{"aria-label":"Day timeline"});
 var segItems=days.map(function(d){
@@ -4738,12 +5033,13 @@ var dt=C.parseLocal(dateFor(d.key));
 return {v:d.key,label:d.key===tk?"Today":d.label+" "+dt.getDate()};
 });
 wrap.appendChild(h("div.wtl-days",W.segmented(segItems,sel,function(v){ ui.wkDay={week:ui.week,day:v}; rrKeep(); })));
-var dayItems=items.filter(function(x){ return x.day===sel; });
+var dayItems=CI.all.filter(function(x){ return x.day===sel; });
 var timed=dayItems.filter(function(x){ return x.start!=null; }).sort(byStart);
-var untimed=dayItems.filter(function(x){ return x.start==null; }).sort(function(a,b){ return orderOf(a.t)-orderOf(b.t); });
+var untimed=dayItems.filter(function(x){ return x.start==null; }).sort(function(a,b){ return ord(a)-ord(b); });
 var dt=C.parseLocal(dateFor(sel)), di=dayIdx(sel);
-var doneN=dayItems.filter(function(x){ return x.t.status==="Done"; }).length;
-var sum=[dayItems.length+(dayItems.length===1?" item":" items")];
+var doneN=dayItems.filter(function(x){ return x.t && x.t.status==="Done"; }).length;
+var nEv=dayItems.filter(function(x){ return x.ev; }).length, nTk=dayItems.length-nEv;
+var sum=[nTk+(nTk===1?" task":" tasks")+(nEv?" · "+nEv+" from Outlook":""), fmtLoad(dayLoad(CI.all,sel))+" booked"];
 if(timed.length) sum.push(fmtMin(timed[0].start)+" – "+fmtMin(Math.max.apply(null,timed.map(function(x){ return x.end; }))));
 if(doneN) sum.push(doneN+" done");
 wrap.appendChild(h("div.wtl-head",
@@ -4754,7 +5050,7 @@ var list=h("div.wtl-list");
 var nextX=null, curXs=[];
 if(isToday){
 timed.forEach(function(x){ if(x.start<=nm && nm<x.end) curXs.push(x); });
-nextX=timed.filter(function(x){ return x.start>nm && x.t.status!=="Done"; })[0]||null;
+nextX=timed.filter(function(x){ return x.start>nm && !(x.t && x.t.status==="Done"); })[0]||null;
 }
 var nowPlaced=!isToday, prevEnd=null;
 timed.forEach(function(x){
@@ -4776,10 +5072,30 @@ var floating=items.filter(function(x){ return !x.day; });
 if(floating.length) wrap.appendChild(h("div.wtl-sec",h("h3","Anytime this week"),h("div.wcal-float",floating.map(chipFor))));
 el.appendChild(wrap);
 }
+function tlEvRow(x,st,nm,loose){
+var e=x.ev, meta=h("div.tl-meta");
+if(st==="current") meta.appendChild(h("span.tl-badge.now","Now"+(x.end>nm?" · "+fmtDur(x.end-nm)+" left":"")));
+if(st==="next") meta.appendChild(h("span.tl-badge.next","Up next · in "+fmtDur(x.start-nm)));
+meta.appendChild(h("span.tl-src",icon("calendar",11),"Outlook"+(e.tentative?" · tentative":"")));
+if(e.location) meta.appendChild(h("span.tl-note",e.location));
+var card=h("div.tl-card.evt",{role:"button",tabindex:"0","aria-label":"Outlook: "+e.title,dataset:{evt:e.id}},
+h("span.tl-evico",icon("calendar",15)),
+h("div.tl-main",h("div.tl-title",e.title),meta));
+card.addEventListener("click",function(){ openEvPeek(card,e); });
+card.addEventListener("keydown",function(ev){ if(ev.key==="Enter"){ ev.preventDefault(); openEvPeek(card,e); } });
+var row=h("div.tl-row.evrow",{dataset:{evt:e.id}},
+h("div.tl-time.tnum",loose?null:fmtMin(x.start),(!loose&&x.end!=null)?h("span.e",fmtMin(x.end)):null),
+h("div.tl-rail",h("span.tl-dot")),
+card);
+if(loose) row.classList.add("loose");
+if(st) row.classList.add(st);
+return row;
+}
 function nowMark(nm){
 return h("div.tl-now",{"aria-label":"Now, "+fmtMin(nm)},h("span.t.tnum","Now · "+fmtMin(nm)),h("span.d"),h("span.l"));
 }
 function tlRow(x,st,nm,loose){
+if(x.ev) return tlEvRow(x,st,nm,loose);
 var t=x.t;
 var meta=h("div.tl-meta");
 if(st==="current") meta.appendChild(h("span.tl-badge.now","Now"+(x.end>nm?" · "+fmtDur(x.end-nm)+" left":"")));
@@ -4804,9 +5120,157 @@ if(t.status==="Done") row.classList.add("done");
 return row;
 }
 
+/* ---- v10.6 Outlook events: blocks, chips, peek ---- */
+function relAgo(ts){ if(!ts) return "never"; var m=Math.round((Date.now()-ts)/60000); if(m<2) return "just now"; if(m<60) return m+" min ago"; var hh=Math.round(m/60); if(hh<36) return hh+" h ago"; return Math.round(hh/24)+" days ago"; }
+function evBlock(x,pxm){
+var e=x.ev, dur=x.end-x.start, ht=Math.max(dur*pxm-2,18), n=x.ncol||1, c=x.col||0, sp=x.span||1;
+var b=h("div.wcal-ev.evt",{role:"button",tabindex:"0",dataset:{evt:e.id,kind:e.kind||"meeting",col:String(c),ncol:String(n),span:String(sp)},
+"aria-label":"Outlook: "+e.title+", "+fmtRange(x),"data-tip":e.title+(e.location?" · "+e.location:""),
+style:"top:"+(x.start*pxm+1)+"px;height:"+ht+"px;left:calc((100% - 6px) * "+c+" / "+n+" + 2px);width:calc((100% - 6px) * "+sp+" / "+n+" - 2px);--lines:"+Math.max(1,Math.floor((ht-21)/15))},
+h("div.ev-body",h("span.ev-title",e.title),h("span.ev-time.tnum",icon("calendar",11),fmtRange(x))));
+if(ht<34) b.classList.add("short");
+if(e.tentative) b.classList.add("tent");
+return b;
+}
+function evChip(x){
+var e=x.ev;
+return h("div.wcal-chip.evt",{role:"button",tabindex:"0",dataset:{evt:e.id},"data-tip":"Outlook: "+e.title},icon("calendar",11),h("span.ct",e.title));
+}
+function findEvent(id){ return (ENG.state.tracker.events||[]).filter(function(e){ return e.id===id; })[0]; }
+function openEvPeek(anchor,e){
+var st=e.allDay?null:hmMin(e.start), en=e.allDay?null:hmMin(e.end), close;
+var when=dayFull(e.day)+(st!=null?" · "+fmtMin(st)+" – "+fmtMin(en!=null?en:st+DEF_MIN):" · all day");
+var box=h("div.peek.evp",
+h("div.pk-src",icon("calendar",12),"From Outlook",e.tentative?h("span.pk-tag","Tentative"):null,e.kind==="external"?h("span.pk-tag","External"):null),
+h("div.pk-title",e.title),
+h("div.pk-when.tnum",icon("clock",13),when),
+e.location?h("div.pk-when",icon("link",13),e.location):null,
+(e.organizer||(e.people&&e.people.length))?h("div.pk-notes",(e.organizer?"Organiser: "+e.organizer:"")+(e.people&&e.people.length?(e.organizer?"\n":"")+"With: "+e.people.join(", "):"")):null,
+h("div.pk-actions",
+e.link?h("a.btn.btn-ghost.btn-sm",{href:e.link,target:"_blank",rel:"noopener"},icon("external",14),"Open in Outlook"):null,
+h("div.spacer"),
+st!=null?h("button.btn.btn-secondary.btn-sm",{type:"button","data-tip":"Add a tickable copy to your week",onclick:function(){
+close();
+var di=dayIdx(e.day);
+ENG.applyCommand({type:"task",task:((di>=5?ALL_DAYS[di].label+" ":"")+fmtW(st)+(en!=null&&en-st!==DEF_MIN?"–"+fmtW(en):"")+" "+e.title).trim(),lane:"other",day:di<5?e.day:"",week:e.week,category:e.kind==="external"?"Networking":"Admin"});
+var ts=ENG.state.tracker.tasks, nt=ts[ts.length-1]; nt.order=maxOrder("other")+10;
+commitCal([{id:nt.id,created:true}],"Added to your week");
+}},icon("plus",14),"Add as task"):null));
+close=W.openPop(anchor,box,{place:"bottom-start",role:"dialog",width:304,focus:false});
+}
+
+/* ---- v10.6 day load: hours booked per day (tasks + Outlook, overlaps counted once) ---- */
+function dayLoad(items,day){
+var iv=items.filter(function(x){ return x.day===day && x.start!=null && !(x.t && x.t.status==="Done"); })
+.map(function(x){ return [x.start,x.end]; }).sort(function(a,b){ return a[0]-b[0]; });
+var tot=0, cs=-1, ce=-1;
+iv.forEach(function(r){ if(r[0]>ce){ if(ce>cs) tot+=ce-cs; cs=r[0]; ce=r[1]; } else if(r[1]>ce) ce=r[1]; });
+if(ce>cs) tot+=ce-cs;
+return tot;
+}
+function fmtLoad(m){ if(!m) return "free"; var hh=Math.floor(m/60), mm=m%60; return hh+"h"+(mm?" "+mm+"m":""); }
+
+/* ---- v10.6 recurring tasks — rules in tracker.recurring; instances get deterministic ids
+   ("r:<rule>:<week>") so two devices materialising the same week merge into one ---- */
+var ORDN=["","1st","2nd","3rd","4th","5th"];
+function nthOf(d){ return Math.ceil(d.getDate()/7); }
+function isLastOf(d){ return d.getDate()+7>new Date(d.getFullYear(),d.getMonth()+1,0).getDate(); }
+function ruleHits(r,wk){
+if(!r || r.deleted || r.paused || wk<r.startWeek) return false;
+var p=String(r.pattern||"weekly").split(":"), kind=p[0], n=+p[1];
+if(kind==="weekly") return true;
+if(kind==="biweekly") return Math.round((C.parseLocal(wk)-C.parseLocal(r.startWeek))/(7*864e5))%2===0;
+if(!r.day) return false;
+var d=C.parseLocal(C.addDays(wk,dayIdx(r.day)));
+var hit=n===-1?isLastOf(d):nthOf(d)===n;
+if(!hit) return false;
+if(kind==="monthly") return true;
+if(kind==="quarterly"){ var s=C.parseLocal(r.anchor||C.addDays(r.startWeek,dayIdx(r.day))); return ((d.getFullYear()-s.getFullYear())*12+d.getMonth()-s.getMonth())%3===0; }
+return false;
+}
+function materialize(wk){
+var cur=C.weekKey(new Date());
+if(!wk || wk<cur || wk>C.addDays(cur,56)) return 0;
+var rules=(ENG.state.tracker.recurring||[]).filter(function(r){ return !r.deleted && !r.paused; });
+if(!rules.length) return 0;
+var ts=ENG.state.tracker.tasks, ids={}, titles={};
+ts.forEach(function(t){ ids[t.id]=1; if(!t.deleted && t.week===wk){ titles[String(t.task).toLowerCase()]=1; if(t.rid) titles["rid:"+t.rid]=1; } });
+var n=0;
+rules.forEach(function(r){
+if(!ruleHits(r,wk)) return;
+var id="r:"+r.id+":"+wk;
+if(ids[id] || titles["rid:"+r.id] || titles[String(r.task).toLowerCase()]) return;
+ts.push({id:id,task:r.task,company:r.company||"General",status:"To Do",priority:r.priority||"Medium",category:r.category||"Company Action",
+lane:r.lane||"monitoring",day:r.day||null,week:wk,notes:r.notes||"",cf:false,order:typeof r.order==="number"?r.order:900,rid:r.id,updated:C.now()});
+n++;
+});
+if(n){ ENG.persistLocal(); ENG.pushSoon(); }
+return n;
+}
+function repeatOptions(day,wk){
+var o=[{v:"",l:"Doesn't repeat"}];
+var dn=day?ALL_DAYS[dayIdx(day)].full:"";
+o.push({v:"weekly",l:"Every week"+(dn?" on "+dn:"")});
+o.push({v:"biweekly",l:"Every 2 weeks"+(dn?" on "+dn:"")});
+if(day && wk){
+var d=C.parseLocal(C.addDays(wk,dayIdx(day))), n=nthOf(d);
+if(n<=4) o.push({v:"monthly:"+n,l:"Monthly on the "+ORDN[n]+" "+dn});
+if(isLastOf(d)) o.push({v:"monthly:-1",l:"Monthly on the last "+dn});
+if(n<=4) o.push({v:"quarterly:"+n,l:"Every 3 months on the "+ORDN[n]+" "+dn});
+}
+return o;
+}
+function findRule(id){ return (ENG.state.tracker.recurring||[]).filter(function(r){ return r.id===id && !r.deleted; })[0]; }
+/* called from the task editor after a save */
+function applyRepeat(t,pattern){
+var rule=t.rid?findRule(t.rid):null;
+if(!pattern){ if(rule){ rule.deleted=true; ENG.touch(rule); } return; }
+var fields={task:t.task,lane:t.lane,company:t.company,category:t.category,priority:t.priority,notes:t.notes,day:t.day||null,pattern:pattern,order:orderOf(t)};
+if(rule){ Object.keys(fields).forEach(function(k){ rule[k]=fields[k]; }); ENG.touch(rule); return; }
+rule=Object.assign({id:C.uid(),startWeek:C.addDays(t.week,7),anchor:t.day?C.addDays(t.week,dayIdx(t.day)):t.week,updated:C.now()},fields);
+(ENG.state.tracker.recurring=ENG.state.tracker.recurring||[]).push(rule);
+t.rid=rule.id; ENG.touch(t);
+}
+
+/* ---- v10.6 reminders: a nudge 5 minutes before each timed block (this device only) ---- */
+var reminded={};
+function remindersOn(){ return !!(ENG.settings && ENG.settings.reminders); }
+function setReminders(on){
+if(on && typeof Notification!=="undefined" && Notification.permission==="default"){
+try{ Notification.requestPermission().then(function(p){ if(p!=="granted") W.toast("Browser notifications are blocked — you'll get in-app reminders instead"); }); }catch(e){}
+}
+ENG.settings.reminders=!!on; ENG.persistSettings();
+W.toast(on?"Reminders on — 5 minutes before each block":"Reminders off");
+}
+function checkReminders(){
+if(!remindersOn() || !ENG.state) return;
+var now=new Date(), wk=C.weekKey(now), dk=ALL_DAYS[(now.getDay()+6)%7].key, nm=now.getHours()*60+now.getMinutes();
+var CI=calItems(wk);
+CI.all.forEach(function(x){
+if(x.day!==dk || x.start==null) return;
+if(x.t && (x.t.status==="Done"||x.t.status==="FYI")) return;
+var lead=x.start-nm; if(lead<0 || lead>5) return;
+var key=(x.t?x.t.id:x.ev.id)+"@"+C.localISO(now)+"@"+x.start;
+if(reminded[key]) return; reminded[key]=1;
+var title=(lead<=0?"Now: ":"In "+lead+" min: ")+x.w.text;
+var body=fmtRange(x)+(x.ev&&x.ev.location?" · "+x.ev.location:"");
+var shown=false;
+if(typeof Notification!=="undefined" && Notification.permission==="granted"){
+try{ var nn=new Notification(title,{body:body,tag:key}); nn.onclick=function(){ try{ window.focus(); }catch(e){} nn.close(); }; shown=true; }catch(e){}
+}
+if(!shown || !document.hidden) W.toast(title+" · "+body,{duration:9000});
+});
+}
+setInterval(checkReminders,30000);
+setTimeout(checkReminders,4000);
+
 W.views.week={
 render:render,
 parseWhen:parseWhen,
+materialize:materialize,
+ruleHits:ruleHits,
+calItems:calItems,
+checkReminders:checkReminders,
 newItem:function(opts){ openTaskModal(null,opts||{}); },
 openTask:function(id){ openTaskModal(id); },
 carryForward:carryForwardNow,
@@ -9129,6 +9593,227 @@ _linkedinHeuristic:linkedinHeuristic
 })();
 </script>
 <!-- ===== END VIEW_OUTREACH ===== -->
+<!-- ===== MODULE: VIEW_NETWORK (v10.6 — replaces Outreach: Outlook meetings + Affinity notes, synced by Claude) ===== -->
+<script>
+(function(){
+"use strict";
+/* Notes live in Affinity; meetings live in Outlook. This view never duplicates either —
+   it shows what needs doing: meetings without a note, follow-ups promised in notes,
+   people due a reconnect, what's coming up, and which investors said they like which
+   portfolio companies. Claude writes state.network via applyCommand({type:"network_sync"}). */
+var W=window.__ws, h=W.h, $=W.$, $$=W.$$, icon=W.icon, ui=W.ui, ENG=W.eng, C=W.core;
+var tab="week", query="";
+var MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+var DOW=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+function net(){ var n=ENG.state.network||{}; ["meetings","people","steps","interest"].forEach(function(k){ n[k]=n[k]||[]; }); return n; }
+function live(a){ return (a||[]).filter(function(x){ return x && !x.deleted; }); }
+function today(){ return C.localISO(new Date()); }
+function addD(iso,n){ return C.addDays(iso,n); }
+function dayDiff(a,b){ return Math.round((C.parseLocal(b)-C.parseLocal(a))/864e5); }
+function fmtD(iso,withDow){ if(!iso) return ""; var d=C.parseLocal(iso); return (withDow?DOW[d.getDay()]+" ":"")+d.getDate()+" "+MON[d.getMonth()]; }
+function ago(iso){ if(!iso) return ""; var n=dayDiff(iso,today()); if(n<=0) return "today"; if(n===1) return "yesterday"; if(n<14) return n+" days ago"; if(n<60) return Math.round(n/7)+" weeks ago"; return Math.round(n/30)+" months ago"; }
+function save(rec){ rec.updated=C.now(); ENG.save(false); rr(); }
+function rr(){ var el=$("#view"); if(ui.view!=="network"||!el) return; var sc=el.scrollTop; el.innerHTML=""; render(el); el.scrollTop=sc; }
+function cadence(p){ return +(p.cadenceUser||p.cadenceDays||90); }
+function nextDue(p){ return p.lastMet?addD(p.lastMet,cadence(p)):null; }
+function personOf(id){ return live(net().people).filter(function(p){ return p.id===id; })[0]; }
+function who(x){ return [x.person,x.firm].filter(Boolean).join(" · "); }
+function addTask(title,notes){
+var wk=C.weekKey(new Date());
+ENG.applyCommand({type:"task",task:title,lane:"other",day:"",week:wk,category:"Networking",notes:notes||""});
+var ts=ENG.state.tracker.tasks, t=ts[ts.length-1];
+W.toast("Added to this week · Networking & Other");
+return t;
+}
+function dueChip(iso){
+if(!iso) return null;
+var n=dayDiff(today(),iso);
+var cls=n<0?"over":(n<=2?"soon":"");
+return h("span.nw-due.tnum",{class:cls||null},n<0?"Overdue · "+fmtD(iso):(n===0?"Today":(n===1?"Tomorrow":fmtD(iso,true))));
+}
+function linkBtn(href,label,ic){ return href?h("a.btn.btn-ghost.btn-sm",{href:href,target:"_blank",rel:"noopener"},icon(ic||"external",13),label):null; }
+
+/* ---- derived lists ---- */
+function lists(){
+var N=net(), td=today(), from30=addD(td,-30), to14=addD(td,14);
+var meetings=live(N.meetings);
+var past30=meetings.filter(function(m){ return m.date && m.date<=td && m.date>=from30; });
+var toLog=past30.filter(function(m){ return !(m.logged||m.loggedManual||m.skipped) && (m.date<td || !m.time || m.time<=nowHM()); })
+.sort(function(a,b){ return b.date.localeCompare(a.date); });
+var steps=live(N.steps).filter(function(s){ return !s.done && !s.dismissed; })
+.sort(function(a,b){ return (a.due||"9999").localeCompare(b.due||"9999") || String(b.noteDate||"").localeCompare(String(a.noteDate||"")); });
+var people=live(N.people).filter(function(p){ return !p.dismissed; });
+var reconnect=people.filter(function(p){ var d=nextDue(p); return d && d<=to14 && !(p.snoozeUntil && p.snoozeUntil>td); })
+.sort(function(a,b){ return nextDue(a).localeCompare(nextDue(b)); });
+var upcoming=meetings.filter(function(m){ return m.date && (m.date>td || (m.date===td && (!m.time || m.time>nowHM()))) && m.date<=to14; })
+.sort(function(a,b){ return (a.date+(a.time||"")).localeCompare(b.date+(b.time||"")); });
+var loggedN=past30.filter(function(m){ return m.logged||m.loggedManual; }).length;
+return {past30:past30,toLog:toLog,steps:steps,people:people,reconnect:reconnect,upcoming:upcoming,loggedN:loggedN};
+}
+function nowHM(){ var d=new Date(); return (d.getHours()<10?"0":"")+d.getHours()+":"+(d.getMinutes()<10?"0":"")+d.getMinutes(); }
+
+/* ---- render ---- */
+function render(el){
+var N=net(), L=lists();
+var head=h("header.view-head.nw-head",
+h("div.vh-row",
+h("h1.vh-title","Network"),
+h("div.vh-actions",
+h("span.nw-synced",{"data-tip":"Claude fills this from your Outlook meetings and Affinity notes — ask “sync my network” to refresh"},icon("refresh",13),N.syncedAt?"Synced "+W.b3.relTime(N.syncedAt):"Not synced yet"),
+h("a.btn.btn-secondary",{href:"https://octopusvc.affinity.co",target:"_blank",rel:"noopener"},icon("external",15),"Affinity"))),
+h("div.nw-tabs",W.segmented([{v:"week",label:"To do"},{v:"people",label:"People"},{v:"interest",label:"Portfolio interest"}],tab,function(v){ tab=v; rr(); })));
+el.appendChild(head);
+var body=h("div.nw-body");
+if(!N.syncedAt && !live(N.meetings).length){
+body.appendChild(h("div.nw-empty",
+h("div.empty-icon",icon("users",20)),
+h("h3","Your network, without the double entry"),
+h("p","Notes stay in Affinity and meetings stay in Outlook. Claude reads both and fills this page with: meetings that still need a note, follow-ups you promised, people due a reconnect, what's coming up, and which investors liked which portfolio companies."),
+h("p.nw-hint","Ask Claude: “sync my network”.")));
+}else if(tab==="week") renderWeek(body,L);
+else if(tab==="people") renderPeople(body,L);
+else renderInterest(body);
+body.appendChild(h("footer.nw-foot",
+h("button.set-link",{type:"button",onclick:function(){ W.shell.nav("outreach"); }},"Old outreach log (archive)")));
+el.appendChild(body);
+}
+function kpi(n,label,warn){ return h("div.nw-kpi",{class:warn?"warn":null},h("b.tnum",String(n)),h("span",label)); }
+function section(title,count,sub,kids){
+var s=h("section.nw-sec",h("div.nw-sec-h",h("h2",title),count!=null?h("span.nw-count.tnum",String(count)):null,sub?h("span.nw-sub",sub):null));
+if(!kids.length) s.appendChild(h("div.nw-none","Nothing here — nice."));
+kids.forEach(function(k){ s.appendChild(k); });
+return s;
+}
+function renderWeek(body,L){
+var pct=L.past30.length?Math.round(L.loggedN/L.past30.length*100):100;
+body.appendChild(h("div.nw-kpis",
+kpi(L.past30.length,"meetings · last 30 days"),
+kpi(pct+"%","with an Affinity note",pct<80),
+kpi(L.steps.length,"open follow-ups",L.steps.some(function(s){ return s.due && s.due<today(); })),
+kpi(L.reconnect.length,"due a reconnect")));
+var grid=h("div.nw-grid");
+/* notes to log */
+grid.appendChild(section("Needs a note",L.toLog.length,"Past meetings with no Affinity note yet",L.toLog.map(function(m){
+return h("div.nw-row",
+h("div.nw-date.tnum",fmtD(m.date,true),m.time?h("span",m.time):null),
+h("div.nw-main",h("div.nw-title",who(m)||m.title),h("div.nw-meta",m.title)),
+h("div.nw-acts",
+linkBtn(m.link,"Outlook","calendar"),
+h("button.btn.btn-ghost.btn-sm",{type:"button","data-tip":"Not worth a note",onclick:function(){ m.skipped=true; save(m); }},"Skip"),
+h("button.btn.btn-secondary.btn-sm",{type:"button","data-tip":"I've added the note in Affinity",onclick:function(){ m.loggedManual=true; save(m); W.toast("Marked as logged"); }},icon("check",13),"Logged")));
+})));
+/* follow-ups */
+grid.appendChild(section("Follow-ups",L.steps.length,"Next steps from your Affinity notes",L.steps.map(function(st){
+var cb=h("button.nw-check",{type:"button","aria-label":"Mark done",onclick:function(){ st.done=true; st.doneAt=C.now(); save(st); W.toast("Follow-up done",{undo:function(){ st.done=false; save(st); }}); }},icon("check",12));
+return h("div.nw-row.step",cb,
+h("div.nw-main",h("div.nw-title",st.text),h("div.nw-meta",who(st)+(st.noteDate?" · note "+fmtD(st.noteDate):""))),
+h("div.nw-acts",dueChip(st.due),
+st.taskId?h("span.nw-tag","In your week"):h("button.btn.btn-ghost.btn-sm",{type:"button",onclick:function(){ var t=addTask("Follow up: "+st.text+(st.person?" ("+st.person+")":""),"From your Affinity note"+(st.noteDate?" of "+fmtD(st.noteDate):"")+" — "+who(st)); st.taskId=t.id; save(st); }},icon("plus",13),"Add to week"),
+h("button.icon-btn",{type:"button","aria-label":"Dismiss","data-tip":"Dismiss",onclick:function(){ st.dismissed=true; save(st); }},icon("x",13))));
+})));
+/* reconnect */
+grid.appendChild(section("Reconnect",L.reconnect.length,"Due in the next two weeks",L.reconnect.map(function(p){
+return h("div.nw-row",
+h("div.nw-avatar",{style:"--coh:var(--jl-"+W.ui.hue(p.firm||p.name)+")"},initials(p.name)),
+h("div.nw-main",h("div.nw-title",who({person:p.name,firm:p.firm})),h("div.nw-meta","Last met "+fmtD(p.lastMet)+" ("+ago(p.lastMet)+")"+(p.focus?" · "+p.focus:""))),
+h("div.nw-acts",dueChip(nextDue(p)),
+h("button.btn.btn-ghost.btn-sm",{type:"button","data-tip":"Hide for a month",onclick:function(){ p.snoozeUntil=addD(today(),30); save(p); }},"Snooze"),
+h("button.btn.btn-ghost.btn-sm",{type:"button",onclick:function(){ addTask("Reconnect: coffee with "+p.name+(p.firm?" ("+p.firm+")":""),"Last met "+fmtD(p.lastMet)); p.snoozeUntil=addD(today(),21); save(p); }},icon("plus",13),"Add to week")));
+})));
+/* coming up */
+grid.appendChild(section("Coming up",L.upcoming.length,"External meetings in the next two weeks",L.upcoming.map(function(m){
+var p=m.personId?personOf(m.personId):null;
+var prev=p && p.meetings>1 && p.lastNote ? "Last time ("+fmtD(p.lastNote)+"): "+(p.focus||"") : (p&&p.focus?p.focus:"First meeting");
+return h("div.nw-row",
+h("div.nw-date.tnum",fmtD(m.date,true),m.time?h("span",m.time):null),
+h("div.nw-main",h("div.nw-title",who(m)||m.title),h("div.nw-meta",prev)),
+h("div.nw-acts",linkBtn(m.link,"Outlook","calendar"),p&&p.affinityUrl?linkBtn(p.affinityUrl,"Affinity"):null));
+})));
+body.appendChild(grid);
+}
+function initials(n){ return String(n||"?").split(/\s+/).filter(Boolean).slice(0,2).map(function(w){ return w[0].toUpperCase(); }).join(""); }
+function renderPeople(body,L){
+var q=h("input.input.nw-search",{type:"search",placeholder:"Search people, firms, focus…",value:query,"aria-label":"Search people"});
+q.addEventListener("input",function(){ query=q.value; paint(); });
+body.appendChild(h("div.nw-toolbar",q,h("span.nw-sub",L.people.length+" people")));
+var table=h("div.nw-table");
+body.appendChild(table);
+function paint(){
+table.innerHTML="";
+table.appendChild(h("div.nw-tr.hd",h("span","Name"),h("span","Firm"),h("span","Focus"),h("span","Last met"),h("span","Next")));
+var ql=query.trim().toLowerCase();
+L.people.filter(function(p){ return !ql || [p.name,p.firm,p.focus,p.email].join(" ").toLowerCase().indexOf(ql)>=0; })
+.sort(function(a,b){ return String(b.lastMet||"").localeCompare(String(a.lastMet||"")); })
+.forEach(function(p){
+var row=h("div.nw-tr",{role:"button",tabindex:"0"},
+h("span.nm",h("span.nw-avatar.sm",{style:"--coh:var(--jl-"+W.ui.hue(p.firm||p.name)+")"},initials(p.name)),p.name),
+h("span",p.firm||""),h("span.fc",p.focus||""),h("span.tnum",p.lastMet?fmtD(p.lastMet)+" · "+(p.meetings||1)+"×":""),
+h("span",dueChip(nextDue(p))));
+row.addEventListener("click",function(){ openPerson(row,p); });
+row.addEventListener("keydown",function(e){ if(e.key==="Enter") openPerson(row,p); });
+table.appendChild(row);
+});
+}
+paint();
+}
+function openPerson(anchor,p){
+var N=net(), close;
+var ints=live(N.interest).filter(function(i){ return i.personId===p.id || (i.firm && p.firm && i.firm===p.firm); });
+var steps=live(N.steps).filter(function(s){ return s.personId===p.id && !s.dismissed; });
+var mts=live(N.meetings).filter(function(m){ return m.personId===p.id; }).sort(function(a,b){ return b.date.localeCompare(a.date); });
+var cad=h("select.select.nw-cad",{"aria-label":"Reconnect every"});
+[[30,"Every month"],[60,"Every 2 months"],[90,"Every 3 months"],[180,"Every 6 months"],[365,"Once a year"]].forEach(function(o){ var op=h("option",{value:String(o[0])},o[1]); if(cadence(p)===o[0]) op.selected=true; cad.appendChild(op); });
+cad.addEventListener("change",function(){ p.cadenceUser=+cad.value; save(p); });
+var box=h("div.peek.nw-peek",
+h("div.pk-title",p.name),
+h("div.pk-when",(p.role?p.role+" · ":"")+(p.firm||"")),
+p.focus?h("div.pk-notes",p.focus):null,
+h("div.pk-when.tnum",icon("clock",13),"Last met "+fmtD(p.lastMet)+" · "+(p.meetings||1)+" meeting"+((p.meetings||1)===1?"":"s")),
+h("div.field",h("label","Reconnect"),cad),
+ints.length?h("div.pk-meta",ints.map(function(i){ return h("span.nw-int",{class:i.level||null},i.company); })):null,
+steps.length?h("div.pk-notes",steps.map(function(s){ return (s.done?"✓ ":"• ")+s.text; }).join("\n")):null,
+h("div.pk-actions",
+p.affinityUrl?h("a.btn.btn-ghost.btn-sm",{href:p.affinityUrl,target:"_blank",rel:"noopener"},icon("external",13),"Affinity"):null,
+mts[0]&&mts[0].link?h("a.btn.btn-ghost.btn-sm",{href:mts[0].link,target:"_blank",rel:"noopener"},icon("calendar",13),"Last meeting"):null,
+h("div.spacer"),
+h("button.btn.btn-ghost.btn-sm",{type:"button","data-tip":"Remove from reconnect lists",onclick:function(){ close(); p.dismissed=true; save(p); }},"Hide")));
+close=W.openPop(anchor,box,{place:"bottom-start",role:"dialog",width:320,focus:false});
+}
+function renderInterest(body){
+var N=net(), items=live(N.interest).filter(function(i){ return !i.dismissed; });
+var q=h("input.input.nw-search",{type:"search",placeholder:"Filter by company or investor…",value:query,"aria-label":"Filter"});
+q.addEventListener("input",function(){ query=q.value; paint(); });
+body.appendChild(h("div.nw-toolbar",q,h("span.nw-sub","Who said they'd like to see which portfolio company — from your Affinity notes")));
+var wrap=h("div.nw-int-grid"); body.appendChild(wrap);
+var RANK={strong:0,interested:1,radar:2};
+function paint(){
+wrap.innerHTML="";
+var ql=query.trim().toLowerCase(), by={};
+items.forEach(function(i){ if(ql && [i.company,i.firm,i.person,i.detail].join(" ").toLowerCase().indexOf(ql)<0) return; (by[i.company]=by[i.company]||[]).push(i); });
+var cos=Object.keys(by).sort(function(a,b){ return by[b].length-by[a].length || a.localeCompare(b); });
+if(!cos.length){ wrap.appendChild(h("div.nw-none","No matches.")); return; }
+cos.forEach(function(co){
+var list=by[co].sort(function(a,b){ return (RANK[a.level]||3)-(RANK[b.level]||3) || String(b.date||"").localeCompare(String(a.date||"")); });
+var copy=h("button.icon-btn",{type:"button","aria-label":"Copy list","data-tip":"Copy for an intro email",onclick:function(){
+var txt=co+" — "+list.map(function(i){ return i.firm+(i.person?" ("+i.person+(i.level?", "+i.level:"")+")":""); }).join("; ");
+try{ navigator.clipboard.writeText(txt).then(function(){ W.toast("Copied"); }); }catch(e){ W.toast("Copy failed",true); }
+}},icon("copy",14));
+wrap.appendChild(h("section.nw-co",
+h("div.nw-co-h",h("h3",co),h("span.nw-count.tnum",String(list.length)),copy),
+h("div.nw-co-list",list.map(function(i){
+return h("div.nw-int-row",{"data-tip":i.detail||null},
+h("span.nw-int",{class:i.level||null},i.level||"noted"),
+h("span.nw-int-w",h("b",i.firm||""),i.person?" · "+i.person:""),
+h("span.nw-int-d.tnum",i.date?fmtD(i.date):""));
+}))));
+});
+}
+paint();
+}
+W.views.network={render:render};
+})();
+</script>
+<!-- ===== END VIEW_NETWORK ===== -->
 <!-- ===== MODULE: VIEW_RADAR (v9 — UK pre-seed/seed deal tracker + investment theses) ===== -->
 <script>
 (function(){
@@ -10538,9 +11223,42 @@ p.foot.appendChild(h("button.btn.btn-ghost",{type:"button",onclick:function(){ c
 p.foot.appendChild(go);
 },{static:true});
 }
+/* v10.6 — sections you can pause (synced), reminders (this device), Outlook/Affinity sync status */
+function sectionsCard(){
+var paused=ENG.getPref("paused",{radar:true,reads:true})||{};
+function row(v,label,sub){
+var sw=W.b3.uiSwitch(!paused[v],function(on){ var p=Object.assign({},ENG.getPref("paused",{radar:true,reads:true})||{}); p[v]=!on; ENG.setPref("paused",p); ENG.save(false); if(W.shell.init){ W.shell.init(); } W.render(); },label);
+return h("div.set-toggle-row",h("div.tr-main",h("div.lbl",label),h("div.sub",sub)),sw);
+}
+return card("panel-left","Sections",[
+row("radar","Deal Radar","Paused — your Substack reading covers this. Data is kept; switch on to bring it back."),
+row("reads","Reads","Paused — briefings stay saved; switch on to bring the reading room back."),
+h("div.set-help","Pausing hides a section on every device. The scheduled scans that fed these (UK deal radar, deep-read briefing) run in Cowork on your Mac — pause them there under Scheduled so they stop using credits.")
+]);
+}
+function remindersCard(){
+var on=!!ENG.settings.reminders;
+var sw=W.b3.uiSwitch(on,function(v){
+if(v && typeof Notification!=="undefined" && Notification.permission==="default"){ try{ Notification.requestPermission(); }catch(e){} }
+setS("reminders",v);
+},"Reminders");
+var perm=typeof Notification==="undefined"?"not supported here — in-app reminders only":Notification.permission;
+return card("clock","Reminders",[
+h("div.set-toggle-row",h("div.tr-main",h("div.lbl","Nudge me 5 minutes before each block"),h("div.sub","Tasks with a time and Outlook meetings, while the app is open on this device")),sw),
+h("div.set-help","Browser notifications: "+perm+". Each device decides separately.")
+]);
+}
+function connectCard(){
+var st=ENG.state, cal=st.tracker.calSyncedAt, nw=(st.network||{}).syncedAt;
+return card("calendar","Outlook & Affinity",[
+h("div.set-sync-line",h("span.syncdot",{class:cal?"on":"off"}),h("span","Outlook calendar · "+(cal?"synced "+W.b3.relTime(cal):"not synced yet"))),
+h("div.set-sync-line",h("span.syncdot",{class:nw?"on":"off"}),h("span","Network (Outlook + Affinity) · "+(nw?"synced "+W.b3.relTime(nw):"not synced yet"))),
+h("div.set-help","Claude reads your Outlook and Affinity and writes the results here (it never changes Outlook or Affinity). It runs on a schedule and whenever you ask — “sync my Outlook”, “sync my network”.")
+]);
+}
 function aboutCard(){
 return card("info","About",[
-h("div.set-about-row",h("span.v","Workspace v10.5"),h("span.t3","·"),h("span","Atelier · Chunked sync · Monthly reviews · Outlook-style calendar")),
+h("div.set-about-row",h("span.v","Workspace v10.6"),h("span.t3","·"),h("span","Outlook-style calendar · Outlook sync · Network · Repeats · Reminders")),
 h("div.set-row",
 h("button.set-link",{type:"button",onclick:function(){ W.shell.shortcuts(); }},"Keyboard shortcuts",h("kbd","?"))),
 h("div.set-help","Offline-first single file. Everything lives in your browser + your private Gist."),
@@ -10553,6 +11271,9 @@ el.appendChild(h("header.view-head",h("div.vh-row",h("h1.vh-title","Settings")))
 var col=h("div.set-col");
 col.appendChild(apiCard());
 col.appendChild(syncCard());
+col.appendChild(connectCard());
+col.appendChild(remindersCard());
+col.appendChild(sectionsCard());
 col.appendChild(appearanceCard());
 col.appendChild(dataCard());
 col.appendChild(aboutCard());

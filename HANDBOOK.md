@@ -10,7 +10,10 @@ A private workspace for a VC investor (UK VCT, invests at Series A/B):
 
 - **Week** — weekly task tracker (4 lanes, day groups, carry-forward)
 - **Notes** — notebooks → sections → pages; rich editor (tables, callouts, code, toggles, boards)
-- **Outreach** — investor-networking CRM: This week / Meetings / Contacts / Companies tabs.
+- **Network** (v10.6, replaces Outreach in the nav) — see "v10.6" below. Built from her Outlook
+  meetings + Affinity notes; never re-holds what Affinity already has. The old Outreach data is kept
+  read-only as "Old outreach log (archive)" (footer link / palette).
+- **Outreach** (archive since v10.6) — investor-networking CRM: This week / Meetings / Contacts / Companies tabs.
   **Single-entry model: the meeting is the source of truth.** Logging a meeting auto-creates or
   updates the contact, stamps lastContactDate, can set the contact's next step, and the contact's
   deal history (table column, tooltip, Excel) is DERIVED from its meetings — contact-level
@@ -18,11 +21,11 @@ A private workspace for a VC investor (UK VCT, invests at Series A/B):
   Contact modal = 8 essentials + collapsible "More details" + inline meeting history with a
   prefilled "Log meeting" shortcut. One-click "Copy for Affinity" per meeting; Excel button is
   tab-contextual (contacts vs meetings).
-- **Deal Radar** — UK+EU pre-seed/seed tracker (Fintech · AI) with three tabs:
+- **Deal Radar** (PAUSED by default since v10.6 — Settings → Sections) — UK+EU pre-seed/seed tracker (Fintech · AI) with three tabs:
   - *Deals* — the radar table (sector, round, amount, investors, UK-nexus tag in "why")
   - *Market pulse* — auto-computed trends board + twice-weekly pulse notes (market diary)
   - *Theses* — quality-bar investment theses
-- **Reads** — the reading room: twice-weekly (Tue+Fri) long-form briefings + deep dives written by
+- **Reads** (PAUSED by default since v10.6) — the reading room: twice-weekly (Tue+Fri) long-form briefings + deep dives written by
   the `deep-read-briefing` routine to her "Daily VC Briefing" spec (five domains — fintech,
   healthtech, European VC, AI/deeptech, macro — TL;DR, Worth Reading, Thesis Radar; Fridays add
   podcast picks + weekly thesis tracker). Cards mark read on open; pin to exempt from the 30-item
@@ -85,6 +88,71 @@ The Week header carries a **Board / Calendar / Timeline** switch (`ui.weekMode`,
   untimed tasks below. A 60 s tick re-renders Calendar/Timeline (skipped while a modal/popover is
   open, mid-drag, while typing, or when the tab is hidden); `rrKeep()` preserves scroll.
 
+
+### v10.6 — Outlook sync · Network · Repeats · Reminders · sync health
+
+She asked (Oct 2026): Outlook meetings in the calendar automatically, regular work appearing on its
+own, a loud sync-failure warning, daily load, 5-minute reminders, a compact phone header; Outreach
+rethought because her meeting notes already live in Affinity; Deal Radar + Reads paused (Substack
+does that job for her). NOT wanted: a Portfolio section, a Friday review/Will-update draft.
+
+**The app never talks to Microsoft or Affinity.** Claude reads them (M365 connector
+`outlook_calendar_search`; Affinity `query_notes` with `creator.id=237017993` = her) and writes into
+the app with three commands via `window.__WS.applyCommand` in a browser tab (then
+`__ws.eng.persistLocal(); __ws.eng.push()`):
+
+- `calsync` `{weeks:["YYYY-MM-DD" (Mondays)…], events:[{oid, title, date, start:"HH:MM", end,
+  allDay, location, organizer, kind:"internal"|"external"|"focus"|"meeting", tentative, mine, link,
+  people:[…]}]}` → `tracker.events`. **Replace semantics per listed week**: anything in those weeks
+  that wasn't sent is tombstoned (cancelled meetings disappear), so ALWAYS send every event of each
+  listed week. id = `ol:`+hash(oid+date) (moved meetings update in place; without oid it falls back
+  to title+date+start). Times are London wall-clock. Events older than 6 weeks retire. Skip
+  declined/cancelled and free "busy" placeholders; her own planning blocks never go TO Outlook.
+- `network_sync` `{meetings:[…], people:[…], steps:[…], interest:[…], remove:[ids]}` → `network.*`,
+  upsert by id. Fields she sets in the app are NEVER overwritten by a sync (`NET_USER`):
+  meetings `loggedManual, skipped`; people `snoozeUntil, cadenceUser, dismissed`; steps `done,
+  doneAt, dismissed, taskId`; interest `dismissed`.
+  - meeting `{id:"m:"+outlookId, date, time, title, person, firm, personId, logged:bool (an Affinity
+    note exists for that person on/after the meeting date), link}` — external coffee/intro/catch-up
+    meetings, last ~120 days + next 14.
+  - person `{id:"p:"+slug, name, firm, role, email, focus (1 line from her latest note), lastMet,
+    lastNote, meetings:n, cadenceDays (from "reconnect in N months" in her note, else 90),
+    affinityUrl}`
+  - step `{id:"s:"+hash(noteId+text), personId, person, firm, text, noteDate, due}` — from "Next
+    steps"/action lines in her notes. interest `{id, company, firm, person, personId, level:
+    "strong"|"interested"|"radar", detail, date}` — portfolio companies an investor asked about.
+- `pref` `{key, value}` → synced `state.prefs` (LWW per key via `prefsMeta`). `paused` =
+  `{radar:bool, reads:bool}` (default both true) hides those sections on every device.
+
+UI pieces:
+- **Calendar/Timeline** draw Outlook events as read-only hatched blocks (slate; oxblood when
+  external; dashed when tentative) — not draggable; click → peek with "Open in Outlook" + "Add as
+  task". An event that is clearly one of her typed tasks (same day, overlapping, a shared word ≥3
+  letters, same start or ≥50% overlap — `linkEvents`) is drawn ONCE, as the task, with a small
+  calendar mark + "Also in Outlook" in its peek. Toolbar chip "Outlook · synced X ago".
+- **Day load**: each day header shows hours booked (union of timed tasks + events, Done excluded)
+  with a bar; > 8.5 h turns it red. Timeline summary repeats it.
+- **Repeats** (task editor select): weekly, every 2 weeks, monthly nth/last weekday, quarterly nth
+  weekday. Rules in `tracker.recurring`; instances materialise only for this week … +8 weeks with
+  deterministic ids `r:<rule>:<week>` (two devices merge into one; a deleted instance stays deleted;
+  skipped when the same title/rule already exists that week). New rules start NEXT week.
+- **Reminders** (calendar bell / Settings → Reminders; per device, `settings.reminders`): 30 s
+  checker, fires 0–5 min before any timed task or event — system notification if allowed, else toast.
+- **Sync banner**: a red bar on every view when the Gist push/pull fails (401/403 token rejected,
+  404 Gist missing, other) with Retry + Open Settings. Grey dot alone was too quiet.
+- **Phone**: in Calendar/Timeline the Week header collapses to title + round "+" and one row of
+  week switch + icon-only mode switch.
+- **Network view** — tabs To do / People / Portfolio interest. To do = 4 KPIs (meetings in 30 days,
+  % with an Affinity note, open follow-ups, reconnects due) and four cards: *Needs a note* (past
+  meetings with no Affinity note → Outlook / Skip / Logged), *Follow-ups* (next steps from her notes →
+  tick, Add to week, dismiss), *Reconnect* (lastMet + cadence due within 14 days → Snooze 30 d / Add
+  to week), *Coming up* (next 14 days with "last time" context). People = searchable table + popover
+  (cadence select, interests, steps, Affinity link, hide). Portfolio interest = grouped by company
+  with level chips + copy. Header links to https://octopusvc.affinity.co.
+
+**Upgrade note:** devices still on ≤v10.5 drop the new keys when they merge and push. After any
+schema bump, hard-refresh EVERY device (phone included) before relying on sync.
+
 ## Architecture
 
 - **One file.** All CSS/JS modules inline in `index.html` (~540 KB). Deploy = replace the file in this repo
@@ -140,6 +208,9 @@ selector, aria-label and API stable. Know these before touching styles:
   `radar.deals[]`, `radar.theses[]`, `radar.pulses[]` (capped at 60 live),
   `reads.items[]` (briefings/deep dives; 30 live unpinned cap; `readAt`, `pinned`, `kind`),
   `ai.chats[]`, `processedInbox[]` (capped ~500).
+  v10.6: `tracker.events[]` (Outlook, read-only), `tracker.recurring[]` (repeat rules),
+  `tracker.calSyncedAt`, `network.{meetings,people,steps,interest}[]`, `network.syncedAt`,
+  `prefs{}` + `prefsMeta{}` (map, LWW per key).
 - **mdLite** (`CORE.mdLite`): converts markdown-ish plain text (### headings, - bullets, **bold**,
   links, ---) to app HTML. Used by applyCommand for note/thesis/pulse/read bodies; migrate() also
   repairs any legacy records that stored literal "### " markdown inside paragraphs.
@@ -161,6 +232,7 @@ Command types (see `applyCommand` in CORE):
   title+date; cap 30 live unpinned (pinned exempt); markdown bodies rendered via mdLite
 - `meeting` {name, firm, date, kind, dealsShared, dealsReceived, summary, notes} — dedupes on
   name+date; auto-links or creates the contact and advances its lastContactDate
+- `calsync`, `network_sync`, `pref` — v10.6, see that section (normally applied via the browser)
 
 Scheduled routines skip `inbox.json` and instead call `window.__WS.applyCommand(cmd)` directly in a
 browser tab, then `window.__ws.eng.persistLocal(); window.__ws.eng.push();` — same contract, no token handling.
@@ -209,7 +281,12 @@ browser tab, then `window.__ws.eng.persistLocal(); window.__ws.eng.push();` — 
   English, opinionated, five domains + TL;DR + Worth Reading + Thesis Radar, Friday podcast picks +
   weekly thesis tracker) plus a separate 600–1,000-word deep dive on the window's strongest signal →
   both pushed as `read` commands. Self-healing lookback from the latest read's date.
-- **`wednesday-outreach-brief`** — Wed 08:00, outreach follow-up reminder.
+- **`wednesday-outreach-brief`** — Wed 08:00, outreach follow-up reminder (superseded by Network).
+- v10.6: she paused Deal Radar + Reads — `uk-deal-radar-scan` and `deep-read-briefing` should be
+  paused in Cowork → Scheduled on her Mac (Claude can't pause those local tasks from a cloud session).
+- **`workspace-outlook-network-sync`** (claude.ai scheduled task, needs her computer/Chrome) —
+  Sun ~18:00 + weekday ~07:45 London: reads Outlook (this week + next) and Affinity notes, then runs
+  `calsync` + `network_sync` in her Workspace tab. Read-only on Outlook/Affinity, always.
 - Runs are **stateless by design**: every run is a fresh session; all durable state lives in the app/Gist.
 
 ## VCT mandate (why deals carry a UK-nexus tag)
@@ -298,6 +375,12 @@ prefer links/covers for heavy media.
    + day nav + zoom, weekend prefix rewrite, persistence across reload; touch via CDP
    `Input.dispatchTouchEvent` (swipe scrolls, long-press drags, tap peeks, swipe changes day);
    regression: board lane drag + timeline chips.
+   v10.6 (`e2e2.js`): calsync add / replace / moved-in-place / no-op, event↔task dedupe marks,
+   all-day chip, events not draggable, event peek + Add as task, day load, timeline events, repeat
+   options + materialise once + deleted stays deleted + 3rd-Friday/quarterly rules, reminder (call
+   `W.views.week.checkReminders()` — don't wait on timers), network_sync + KPIs + sections + user
+   ticks surviving re-sync, nav hides paused sections (check `offsetParent`, not `.hidden`),
+   settings cards, 401 banner.
 3. Real-browser visual pass when the sandbox allows: headless Chromium (playwright-core +
    `/opt/pw-browsers` binary) — screenshot every view light+dark+mobile and review.
 4. After deploy: hard-refresh every device (each browser caches the old file).
