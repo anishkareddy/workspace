@@ -122,7 +122,10 @@ the app with three commands via `window.__WS.applyCommand` in a browser tab (the
     steps"/action lines in her notes. interest `{id, company, firm, person, personId, level:
     "strong"|"interested"|"radar", detail, date}` — portfolio companies an investor asked about.
 - `pref` `{key, value}` → synced `state.prefs` (LWW per key via `prefsMeta`). `paused` =
-  `{radar:bool, reads:bool}` (default both true) hides those sections on every device.
+  `{radar:bool, reads:bool, network:bool}` (radar/reads default true) hides those sections on every
+  device; Settings → Sections has a switch for each.
+- **18 Oct 2026: she paused Network too** ("I can manage Affinity without adding it here"). Data is
+  kept; the scheduled syncs are calendar-only and must NOT read Affinity unless she turns Network back on.
 
 UI pieces:
 - **Calendar/Timeline** draw Outlook events as read-only hatched blocks (slate; oxblood when
@@ -284,10 +287,10 @@ browser tab, then `window.__ws.eng.persistLocal(); window.__ws.eng.push();` — 
 - **`wednesday-outreach-brief`** — Wed 08:00, outreach follow-up reminder (superseded by Network).
 - v10.6: she paused Deal Radar + Reads — `uk-deal-radar-scan` and `deep-read-briefing` should be
   paused in Cowork → Scheduled on her Mac (Claude can't pause those local tasks from a cloud session).
-- **`workspace-outlook-network-sync`** (claude.ai scheduled task, needs her computer/Chrome) —
-  Sun 17:45 + weekdays 08:40 London (two tasks: "Workspace sync — Sunday evening" / "— weekday
-  mornings"): reads Outlook (this week + next) and Affinity notes, then runs
-  `calsync` + `network_sync` in her Workspace tab. Read-only on Outlook/Affinity, always.
+- **Workspace calendar sync** (claude.ai scheduled tasks, need her computer/Chrome; calendar-only since 18 Oct — no Affinity) —
+  Sun 17:45 + weekdays 08:40 London (two tasks: "Workspace calendar sync — Sunday evening" / "— weekday
+  mornings"): reads Outlook (this week + next), then runs
+  `calsync` in her Workspace tab (network_sync dropped while Network is paused). Read-only on Outlook, always.
 - Runs are **stateless by design**: every run is a fresh session; all durable state lives in the app/Gist.
 
 ## VCT mandate (why deals carry a UK-nexus tag)
