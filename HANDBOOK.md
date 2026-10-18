@@ -46,7 +46,7 @@ Outreach and Deal Radar follow a two-surface pattern:
   prominent "Copy for Affinity". Editing a deal's "why" preserves its trailing `[nexus]` tag.
   Shared components live in UIKIT as `W.de` (edit/chips/sec/fact/date).
 
-### Week calendar + timeline (v10.4)
+### Week calendar + timeline (v10.4 → v10.5 Outlook-grade)
 
 The Week header carries a **Board / Calendar / Timeline** switch (`ui.weekMode`, persisted in
 `workspace_ui_v1`). Board is unchanged; the other two are views over the same tasks.
@@ -56,14 +56,34 @@ The Week header carries a **Board / Calendar / Timeline** switch (`ui.weekMode`,
   A weekday prefix (`Sun 11:00 …`) places the task on that day when its `day` field is empty —
   this is how weekend items appear (the Day field only offers Mon–Fri). Bare numbers ("2 intros")
   are never times; 1–6 without am/pm read as afternoon; no end time → 30-minute block.
-- **Calendar**: Mon–Fri columns (Sat/Sun appear only when used), 8:00–18:00 grid that expands to
-  fit, overlapping blocks share the column (`data-col`/`data-ncol`), lane-coloured blocks, a "No time"
-  row for dated untimed tasks, an "Anytime this week" strip, and a live now-line on today. Click a
-  block → edit modal; circle → done; click an empty slot → New task prefilled with that time + day.
+  The calendar WRITES titles with `writeWhen()`: 24h, `am` appended to 1–6 so they read back
+  correctly, start-only titles stay start-only when moved, any resize writes a range, weekend days
+  get the `Sat`/`Sun` prefix and `day:null`.
+- **Calendar (v10.5, modelled on Outlook / Google Calendar / FullCalendar defaults)**:
+  Day / Work week / Week (`ui.calRange`; phones default to Day), Today + ‹ › (day-by-day in Day
+  view), zoom − + (`ui.calZoom`, hour heights 36–100 px). Full 00:00–24:00 grid in its own scroller
+  (`.wcal-y`, height fitted by `fitCal()`), opening at 7:30 like Outlook's work day (earlier items or
+  a late "now" win), off-hours shaded, sticky day headers, "No time" row, "Anytime this week" strip,
+  now-line + red time label. Overlaps sit side by side and widen into free columns (`layoutDay`).
+  - Pointer engine (`calDown → calMove → calUp`, pointer events): drag block = move (any day/time,
+    keeps the grab offset), top/bottom 7 px edges = resize (min 15 min), drag empty space = create,
+    Alt/Ctrl/⌘ while dragging = copy, drag chips (No time / Anytime) onto the grid = schedule, drag a
+    block onto the No time row = clear its time. 15-min snap, live time label on the ghost, 4 px
+    mouse threshold, 380 ms long-press on touch (quick swipes still scroll; horizontal swipe in Day
+    view changes day), edge auto-scroll only after moving toward that edge, Esc cancels.
+  - Click = select + peek card (Done / Duplicate / Delete / Edit); double-click or Enter = full
+    editor; click empty slot = 30-min quick-create popover (title, lane chips, More options →
+    full modal). `CAL.popAtDown` (window-capture) stops the click that closes a card from creating.
+  - Keyboard (calendar only, never while typing/in a modal): ↑↓ ±15 min, ⇧↑↓ change end, ←→ day,
+    Del delete, ⌘/Ctrl+D duplicate, ⌘/Ctrl+Z undo (40-step stack; toasts also carry Undo),
+    T today, 1/2/3 range (also Ctrl+Alt+1/2/3), +/− zoom, ←→ with nothing selected = period.
+  - Every change goes through `commitCal()` → undo snapshot, `ENG.save`, `rrKeep()`, aria-live
+    announcement. Drags re-find the task by id on drop and cancel if the view re-rendered mid-drag
+    (sync pulls swap the state object).
 - **Timeline**: one day top-to-bottom; defaults to today (or the next day with items). Live "Now"
   marker, `Now · x left` / `Up next · in x` badges, past items dimmed, "Free · x" gaps ≥ 30 min,
-  untimed tasks below. A 60 s tick re-renders Calendar/Timeline (skipped while a modal is open,
-  while typing, or when the tab is hidden); `rrKeep()` preserves scroll.
+  untimed tasks below. A 60 s tick re-renders Calendar/Timeline (skipped while a modal/popover is
+  open, mid-drag, while typing, or when the tab is hidden); `rrKeep()` preserves scroll.
 
 ## Architecture
 
@@ -271,6 +291,13 @@ prefer links/covers for heavy media.
    count incl. weekend-when-used, block positions, overlap columns (assert `data-ncol` — jsdom
    normalises `calc()` in inline styles), now-line position under a stubbed `Date`, slot-click
    prefill, timeline current/next/now ordering, mode persistence.
+   v10.5 additions (real Chromium via playwright-core, `Date` stubbed to a fixed Monday): move
+   across day+time, resize top/bottom/start-only, drag-create (incl. `6:00am` round-trip), click
+   create + Esc, Alt-drag copy, ⌘Z, peek, keyboard nudges/resize/day/Delete, toast Undo, chip →
+   grid, block → No time, overlap columns, Esc mid-drag, edge auto-scroll, dblclick editor, range
+   + day nav + zoom, weekend prefix rewrite, persistence across reload; touch via CDP
+   `Input.dispatchTouchEvent` (swipe scrolls, long-press drags, tap peeks, swipe changes day);
+   regression: board lane drag + timeline chips.
 3. Real-browser visual pass when the sandbox allows: headless Chromium (playwright-core +
    `/opt/pw-browsers` binary) — screenshot every view light+dark+mobile and review.
 4. After deploy: hard-refresh every device (each browser caches the old file).
