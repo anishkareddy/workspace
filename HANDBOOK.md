@@ -285,7 +285,8 @@ browser tab, then `window.__ws.eng.persistLocal(); window.__ws.eng.push();` — 
 - v10.6: she paused Deal Radar + Reads — `uk-deal-radar-scan` and `deep-read-briefing` should be
   paused in Cowork → Scheduled on her Mac (Claude can't pause those local tasks from a cloud session).
 - **`workspace-outlook-network-sync`** (claude.ai scheduled task, needs her computer/Chrome) —
-  Sun ~18:00 + weekday ~07:45 London: reads Outlook (this week + next) and Affinity notes, then runs
+  Sun 17:45 + weekdays 08:40 London (two tasks: "Workspace sync — Sunday evening" / "— weekday
+  mornings"): reads Outlook (this week + next) and Affinity notes, then runs
   `calsync` + `network_sync` in her Workspace tab. Read-only on Outlook/Affinity, always.
 - Runs are **stateless by design**: every run is a fresh session; all durable state lives in the app/Gist.
 
