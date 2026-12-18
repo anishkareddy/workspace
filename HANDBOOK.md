@@ -156,6 +156,56 @@ UI pieces:
 **Upgrade note:** devices still on ≤v10.5 drop the new keys when they merge and push. After any
 schema bump, hard-refresh EVERY device (phone included) before relying on sync.
 
+### v12.3 — the personal touches ("more premium, more me")
+
+On the call of 19 Dec 2026 she asked what would make the app feel like hers, was offered a list, and
+picked these eight (she pasted the list into the chat). She turned down one: switchable colour "moods".
+Earlier she had refused extras like a focus timer and habits; these are different because she chose
+each one. Do not add more of this kind without asking.
+
+1. **Sidebar day line** — `div.sb-day` under the logo row, filled by `dayLine()` in the shell (on every
+   `updateNav()` and once a minute). Morning: date + what is on now / first up; afternoon: now / next;
+   evening: "Winding down · N done today"; late: "That's the day". Reads today's tasks through
+   `W.views.week.parseWhen`; writes nothing. Hidden when the sidebar is collapsed.
+2. **Quick-jump** — `⌘J` (Ctrl+J): the palette in a notes-only mode (`openPalette("jump")`,
+   `jumpItems()`, `W.palette.jump()`). Empty query lists the 12 most recently edited notes; typing
+   fuzzy-matches titles first, then text. Also a palette action and a row in the "?" sheet.
+3. **Calendar "now"** — the event containing the current minute gets `.wcal-ev.now` (set where the
+   now-line is added) and a soft lane-coloured glow; today's column and header carry a faint accent wash.
+4. **Tick-off** — `.task-card.checking` plays `tick-settle` (a small squeeze, green that settles back to
+   white) and a ring on the checkbox (`tick-ring`). CSS only.
+5. **Section icons** — `section.icon` (emoji), picked from the section menu ("Add icon" →
+   `secIconPicker`, the same emoji list as page icons). Shown on the tab instead of the colour dot, on
+   the cover, and in quick-jump. Page icons already existed (`page.icon`).
+6. **Section covers** — `section.cover` = `wash` (default) | `dots` | `grid` | `lines` | `waves` | `none`,
+   picked in the section menu. `updateSecCover()` fills `div.sec-cover.sec-banner` at the top of the
+   pages pane: icon, section name in Fraunces, page count, on the pattern in the section's colour.
+   Both fields live on the section inside its notebook object, so they sync with the notebook.
+7. **Clean writing view** — after six keystrokes in a note (`calmTick()` in `onInput`), `body.calm`
+   fades the sidebar, tabs and page list to nothing and the toolbar to 22%; nothing moves, so the text
+   stays where it is. Any mouse movement, click or Esc brings it all back (`calmOff()`). CSS is scoped
+   with `:has(.ed-canvas :focus)`, so it can only apply while a note has the cursor. Desktop only.
+   Pref `calmWrite` (default on); palette action "Clean writing view: turn off/on".
+8. **Hairline figures** — three figures from **Hairline** by Lucas Marques (MIT,
+   github.com/lucasmarkes/hairline, npm `@lucasmarkes/hairline` 0.5.1), bundled unmodified with
+   esbuild into one ≈25 KB script block at the end of the file (global `__HL`): `loupe` on a blank
+   note page (`.hl-blank`, desktop; a click on it still starts a container there and it hides once
+   the page has text), `riffle` when no page is selected, `plot` on an empty week. `W.mountFigs()`
+   mounts any `.hl-fig[data-hl]` and destroys figures whose element has gone. Colours come from six
+   `--hairline-*` variables set on `.hl-fig` (the lit line is the section colour). No network, no
+   storage. To add a figure, re-bundle with it exported and add a host element.
+
+File size is now ≈891 KB (font ≈90 KB, figures ≈25 KB).
+
+**Tested** (real Chromium, Playwright): 18 checks for these eight (day line morning and evening,
+quick-jump list / three letters / Enter, the normal palette unchanged, cover default and pattern change
+saved, section icon on tab and cover, typing fades the chrome and the mouse restores it, the blank-page
+figure draws, reacts to the pointer and steps aside, the lit calendar block, the tick animation, the
+empty-week figure) + the 40 Notes-canvas checks + the 30 general checks, no page errors; live v12.1 →
+v12.3 upgrade simulated with byte-identical stored data. NOT exercised: Safari (the clean writing view
+and section-menu styling use `:has()` and `color-mix()`, both fine in current Safari but unverified
+here), a real trackpad, real phones, live Gist sync of the new section fields.
+
 ### v12.2 — frosted lilac sidebar and a display typeface
 
 Both asked for by voice, 19 Dec 2026:
@@ -173,9 +223,6 @@ Both asked for by voice, 19 Dec 2026:
   network request, so the offline rule holds; the file grew from ≈756 KB to ≈851 KB. To change the
   typeface, swap that one `@font-face` and the `--font-serif` line. Characters outside the latin subset
   fall back to the system serif.
-- Open point when this was written: on the call she was offered three font ideas and said she wanted
-  two of them and not "the mood one". That list did not reach the build session, so only the title
-  typeface above was done — ask her which two she meant before adding more.
 
 ### v12.1 — colour kept (READ THIS BEFORE RESTYLING ANYTHING)
 
@@ -383,7 +430,7 @@ aria-label and API is unchanged. Know this before touching styles:
 - The sidebar is light in both `data-rail` values (Settings labels: "Soft grey" / "White"); nav icons sit
   on identity tiles keyed by `data-view` (`--tile`, `--tile-i`).
 - Calendar blocks are solid lane tints (no left bar); Outlook events are white with a teal ring.
-- Version marker `data-app` + About card (now `12.2`).
+- Version marker `data-app` + About card (now `12.3`).
 
 **Notes**
 - **Section tabs** (≥768 px): `.notes.np-tabs` puts `.np-sections` in a top row as OneNote-style
