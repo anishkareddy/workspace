@@ -156,6 +156,79 @@ UI pieces:
 **Upgrade note:** devices still on ≤v10.5 drop the new keys when they merge and push. After any
 schema bump, hard-refresh EVERY device (phone included) before relying on sync.
 
+### v12 — "Quiet instrument": the senior-designer pass, and Notes as a true OneNote canvas
+
+Two pieces of feedback on v11.2, both hers:
+1. "It's still not right. The main text box should also be something that I can move around, the way
+   it's in OneNote… this feels like a very sloppy build." v11.1/v11.2 had kept ONE fixed main text area
+   and bolted boxes onto it. That is not OneNote's model. **In OneNote every block of notes is a
+   container, all equal.** Now so is ours.
+2. "Look at the current design, the text, the animations, the colours… from the lens of a senior
+   designer and redesign the whole thing: smoother, richer, less AI." She also pointed at design skill
+   repos (wondelai/skills, Unslop, Hallmark, Astryx, Hairline, 21st.dev). None can be installed into a
+   single offline file; their frameworks (Refactoring UI, web typography, Nielsen/Norman heuristics,
+   microinteractions, HIG) were applied by hand as an audit, and this release is that audit carried out.
+
+#### Notes: every block is a container (v11.3, shipped inside v12)
+
+- **The main text is a container too.** `mainBox()` wraps the main `.editor` in `.nb.nb-main` with the
+  same top bar (`.nb-grip`) and right-edge handle (`.nb-rz`) as every box. It has no ×.
+- **Docked / undocked.** Until it is dragged it is *docked*: in flow under the title, inside
+  `.nb-slot` (`display:contents`) in `.ed-page`. Dragging its bar lifts it onto the canvas
+  (`placeMain()` moves the element under `.ed-canvas`) and `page.m = {x, y, w, a}` records where.
+  `page.m.w` without `a` = a fixed width (she dragged the edge); with `a:1` = hug the text up to `w`.
+  `page.html` is still its content, so sync, search, export and every older build read it unchanged.
+  Phones and print always show it docked (`mainDocked()` is true when `!canBox()`).
+- **Containers hug their text** (`.nb.auto`: `width:max-content` up to a max). This includes the main
+  text, so on a page of short lines a table or callout is as wide as the longest line, not the pane.
+- **Growing pushes down** (`pushBelow`, fed by one ResizeObserver in `watchBoxes()`): when a container
+  gets taller, containers under it move down by what is needed, cascading; boxes that sit over the
+  container below the cursor move by the growth. Pushed boxes animate (`.nb.pushed`, 160 ms). Nothing
+  is pulled back up when text is deleted.
+- **Clicks.** Blank page anywhere → a new container there (`canvasClick`, `marginClick`,
+  `bodyEmptyClick`); within ~30 px under a container → carry on in that container. A drop on blank page
+  makes a container at the drop point (`caretForDrop`). New containers max out at 640 px (≈66
+  characters a line).
+- An empty page shows "Click anywhere and start typing" (`.ed-canvas.blank`, CSS only, desktop).
+- `duplicatePage` copies `m` and each box's `a`.
+- NOT done, on purpose or for time: moves/resizes/pushes are not on ⌘Z; containers cannot be moved by
+  keyboard; no merge-by-dropping one container on another; the six rarely used toolbar buttons were not
+  folded into "⋯".
+
+#### The visual layer — one appended block, `v12 — QUIET INSTRUMENT` (after the v11 block)
+
+Rules of the direction; keep to them when adding anything:
+- **One accent** (blue) for selection, focus, links, "now". Lane and section colours are identity
+  marks only: a dot, a 2 px edge, the calendar tint. Never a panel fill. (She wanted "slightly
+  colourful": the marks and the calendar keep that.)
+- **Depth is hairlines.** `--shadow-card` is a 1 px ring; real shadows only on popovers, modals and
+  things being dragged. No glass: `.modal/.palette/.toast/.pop` are solid; the scrim is neutral, no blur.
+- **Radii** 4 / 6 / 8 / 10 / 14 (`--r-xs…xl`). **Controls** 32 (header) · 36 (rail, inputs) · 28 (editor).
+- **Type**: view title 24/700, note title 28/700, card titles 14/500; small labels are sentence case
+  12/500, capitals only on day labels. `--text-4` is now AA-legible (#6B7280 / dark #868C98).
+- **Motion**: one curve `cubic-bezier(.2,.8,.2,1)` (the old spring/glide variables point at it), three
+  durations 100/160/220 ms, no overshoot on chrome. The only pop left is the tick on completing a task.
+- **Say it once**: the progress ring, the shimmer, the permanent hint lines, the "To Do"/"Done" chips,
+  the day chip under its own day heading, the clock icon in the time chip and the "Created" stamp are
+  hidden by CSS (all still in the DOM). The AI bar is hidden until a key exists (`.ed-ai.nokey`).
+- Board lanes are plain columns (`.lanes` grid: 4 × minmax(264px, 360px), left-aligned with the header).
+- Fixed along the way: hovering a lane no longer reveals every card's action buttons; the action
+  cluster no longer sits on top of the title; the shortcuts sheet hides paused sections; no sticky
+  tooltips on touch; phone toolbar buttons are 44 px.
+- Words: "Notes" (week header) → "Day notes"; "Sync off" → "Sync not set up"; "Created… • Updated…" →
+  "Edited…" (created date is the tooltip).
+
+Audit items deliberately left for a later pass: new-task form behind "More", first-use tips as toasts,
+full type-scale clean-up of every x.5 px size, Settings title alignment, phone calendar header height,
+error-message rewrites. The full audit lived at `/home/claude/work/fork/AUDIT.md` in the build session.
+
+**Tested** (real Chromium, Playwright): 40 Notes-canvas checks (everything in v11.2's list plus: main
+text moved by its bar, resized by its edge, still saving as page text afterwards, position kept across
+a re-render, blank space it left behaves as page, growth pushes the container below and leaves the one
+beside, drop on blank page, phone shows a moved main text normally) + 30 general checks, no page
+errors; live v11.2 → v12 upgrade simulated with byte-identical stored data; all views screenshotted
+light/dark at 1440 and 390. NOT exercised: live Gist sync, a real Mac trackpad, Safari, real phones.
+
 ### v11.2 — click anywhere for a text box; the page always runs on to the right
 
 v11.1 went live and she called it clunky within minutes: "it still has the regular text box… if I
@@ -272,7 +345,7 @@ aria-label and API is unchanged. Know this before touching styles:
 - The sidebar is light in both `data-rail` values (Settings labels: "Soft grey" / "White"); nav icons sit
   on identity tiles keyed by `data-view` (`--tile`, `--tile-i`).
 - Calendar blocks are solid lane tints (no left bar); Outlook events are white with a teal ring.
-- Version marker `data-app` + About card (now `11.2`).
+- Version marker `data-app` + About card (now `12.0`).
 
 **Notes**
 - **Section tabs** (≥768 px): `.notes.np-tabs` puts `.np-sections` in a top row as OneNote-style
