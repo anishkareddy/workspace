@@ -156,6 +156,27 @@ UI pieces:
 **Upgrade note:** devices still on ≤v10.5 drop the new keys when they merge and push. After any
 schema bump, hard-refresh EVERY device (phone included) before relying on sync.
 
+### v12.2 — frosted lilac sidebar and a display typeface
+
+Both asked for by voice, 19 Dec 2026:
+- **Sidebar**: "make the left sidebar frosted, more premium, maybe a light purple" → she chose the fade:
+  lilac at the top melting into pale blue at the bottom (`[data-rail=study] aside#sidebar`, light and
+  dark). Search field, the selected row and the icon tiles are translucent white "glass"; Quick note is
+  a violet→blue gradient. The other rail setting ("White") is untouched; Settings now labels the two
+  "Lilac fade" / "White".
+- **Fonts**: "can we play around with the fonts… surprise me" → **Fraunces** (SIL OFL 1.1, The Fraunces
+  Project Authors) for page titles, note titles, note headings (h1–h3), the calendar range title, the
+  sidebar name, dialog titles and empty-state headings. Body text, controls, chips and numbers stay in
+  the system sans. `--font-serif` now resolves to Fraunces.
+- **The font is embedded**, not linked: one `@font-face` with a base64 woff2 (latin subset, weight and
+  optical-size axes, ≈67 KB, ≈90 KB in the file) at the top of the v12.2 CSS. The app still makes no
+  network request, so the offline rule holds; the file grew from ≈756 KB to ≈851 KB. To change the
+  typeface, swap that one `@font-face` and the `--font-serif` line. Characters outside the latin subset
+  fall back to the system serif.
+- Open point when this was written: on the call she was offered three font ideas and said she wanted
+  two of them and not "the mood one". That list did not reach the build session, so only the title
+  typeface above was done — ask her which two she meant before adding more.
+
 ### v12.1 — colour kept (READ THIS BEFORE RESTYLING ANYTHING)
 
 v12.0 went live for a few minutes. On seeing the before/after pictures she wrote: **"I like the before
@@ -362,7 +383,7 @@ aria-label and API is unchanged. Know this before touching styles:
 - The sidebar is light in both `data-rail` values (Settings labels: "Soft grey" / "White"); nav icons sit
   on identity tiles keyed by `data-view` (`--tile`, `--tile-i`).
 - Calendar blocks are solid lane tints (no left bar); Outlook events are white with a teal ring.
-- Version marker `data-app` + About card (now `12.1`).
+- Version marker `data-app` + About card (now `12.2`).
 
 **Notes**
 - **Section tabs** (≥768 px): `.notes.np-tabs` puts `.np-sections` in a top row as OneNote-style
