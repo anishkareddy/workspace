@@ -156,6 +156,50 @@ UI pieces:
 **Upgrade note:** devices still on ≤v10.5 drop the new keys when they merge and push. After any
 schema bump, hard-refresh EVERY device (phone included) before relying on sync.
 
+### v11.2 — click anywhere for a text box; the page always runs on to the right
+
+v11.1 went live and she called it clunky within minutes: "it still has the regular text box… if I
+click on any point it should automatically give me a text box like in OneNote, which does not happen.
+I have to click somewhere and then click on the text box icon and it moves to the right." Cause: her
+pages are full width (the default), so in v11.1 there was no blank page to click — the main text filled
+the pane, and only the toolbar button made a box, far off to the right. v11.1's tests had only clicked
+*outside* the text column. Lesson: test on a full-width page, which is what she actually uses.
+
+**What changed (all ≥768 px, never on board pages or phones — `canBox()`):**
+- **The canvas is always wider than the window.** `sizeCanvas()` adds `.wide`, sets `--vw` (the visible
+  width) and a `min-width` of the visible width + ~60% (or past the furthest box). A new wrapper
+  `.ed-hold` (canvas › hold › `.ed-page`) is `--vw` wide, so the main text lays out exactly as before
+  (full, wide or centred) while blank page continues to its right. `watchCanvas()` (ResizeObserver on
+  `.ed-scroll`) keeps `--vw` right when panes are hidden or resized.
+- **Click an empty point → box at that point** (`bodyEmptyClick`, a `click` listener on the main
+  editor). "Empty" = more than `BOX_GAP_X` (72 px) to the right of where the text on that visual line
+  ends, or more than `BOX_GAP_Y` (30 px) below the last block. Only plain lines qualify (p, headings,
+  list items, checklist lines); tables, callouts, code, quotes and toggles never spawn a box. It runs
+  on `click` with a collapsed selection, so a drag that selects text is untouched. A click just past a
+  line's end (within 72 px) is still an ordinary caret click. `marginClick` and `canvasClick` apply the
+  same below-the-text rule; the old double-click-to-pad-blank-lines now only exists on phones.
+- **Boxes hug their text**: new boxes carry `a:1` (auto) and render `.nb.auto` — `width:max-content`
+  up to `max-width: b.w`, so a box starts small and grows as she types, then wraps. Dragging the right
+  edge deletes `a` and fixes the width. Boxes saved by v11.1 (no `a`) keep their fixed width.
+- **Toolbar "Text box"** now drops the box in view (under the text if its end is visible, else top
+  right of the view) and nothing scrolls.
+- **`axisLock`** (non-passive `wheel` on `.ed-scroll`): a mostly-vertical trackpad swipe no longer
+  drifts the page sideways; mostly-horizontal swipes are left to the browser. Skipped for line-mode
+  wheels, modifier keys, and when the pointer is over something that scrolls vertically itself.
+
+**Known limits**: a box sits on top of the page; if the main text later grows underneath, text and box
+can overlap (as in OneNote) — drag the box clear. The main text is still one flowing column, not a
+movable container.
+
+**Tested** (real Chromium, Playwright, full-width page): 32 box checks (click beside a heading,
+checklist line and blank line; just-past-the-end caret click; clicks on text, table, callout, checkbox;
+drag-select; below the text; scroll right and click; toolbar button; hug/grow/wrap; move; resize;
+paste cells, drop a picture, undo inside a box; main text still saving; delete + Undo; search;
+re-render keeps boxes and both scroll positions; window resize; centred page; 1,500-paragraph page;
+straight vertical scrolling; phone layout) + the 30 general checks, no page errors; all views
+screenshotted light/dark, desktop/phone. NOT exercised: live Gist sync, a real Mac trackpad, Safari,
+a real iPhone/iPad.
+
 ### v11.1 — OneNote-style page: text boxes anywhere, in the normal page
 
 Her words: "I don't want it as a separate free form. I want it all in one… just like OneNote", "add
@@ -228,7 +272,7 @@ aria-label and API is unchanged. Know this before touching styles:
 - The sidebar is light in both `data-rail` values (Settings labels: "Soft grey" / "White"); nav icons sit
   on identity tiles keyed by `data-view` (`--tile`, `--tile-i`).
 - Calendar blocks are solid lane tints (no left bar); Outlook events are white with a teal ring.
-- Version marker `data-app` + About card (now `11.1`).
+- Version marker `data-app` + About card (now `11.2`).
 
 **Notes**
 - **Section tabs** (≥768 px): `.notes.np-tabs` puts `.np-sections` in a top row as OneNote-style
