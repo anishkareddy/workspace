@@ -156,6 +156,136 @@ UI pieces:
 **Upgrade note:** devices still on ≤v10.5 drop the new keys when they merge and push. After any
 schema bump, hard-refresh EVERY device (phone included) before relying on sync.
 
+### v11.1 — OneNote-style page: text boxes anywhere, in the normal page
+
+Her words: "I don't want it as a separate free form. I want it all in one… just like OneNote", "add
+multiple sections in the same page by scrolling right, and move them around", "smooth… works well with
+all the text I'm adding". So a normal note page is now also a canvas.
+
+**Model** (travels with the page object through sync; nothing migrated, old pages untouched):
+- `page.html` — the main text, exactly as before.
+- `page.boxes = [{id, x, y, w, html}]` — extra text boxes; `x/y` are px from the canvas origin, height is
+  automatic. Absent or empty = a page that behaves exactly like v11.0.
+- `page.cw`, `page.cx` — width and left offset of the main column, frozen by `pinMain()` the moment the
+  first box is added, so the main text never reflows or jumps when the page grows sideways.
+
+**DOM**: `.ed-scroll` (scrolls both ways) › `.ed-canvas` (`.has-boxes` when there are boxes) ›
+`.ed-page` (title + main `.editor`) and one `.nb` per box (`.nb-grip` move handle, `.nb-x` delete,
+`.nb-rz` right-edge resize, `div.editor.nb-body`).
+
+**How one editor serves many bodies**: every `.nb-body` is bound with the same `bindBody()` as the main
+text. On `focusin`, `activateBody(el, box)` re-points the module-level `bodyEl`/`curBox`, so the
+toolbar, slash menu, paste, drop, tables, checklists and undo all act on whichever box has the caret.
+`curHtml()/setCurHtml()` read/write the right store; the undo stack is keyed by `udKey()` (page id, or
+page id + box id). Anything that needs the whole page's text uses `fullHtml(page)` (word count, page
+list snippet, in-page and global search, copy as Markdown/plain, AI context). If you add a feature that
+reads `page.html` for content, ask whether it should be `fullHtml(page)`.
+
+**Making and handling boxes**
+- Click empty space to the right of the text (`marginClick` → `boxAtPoint`) or on bare canvas
+  (`canvasClick`): a box appears with the caret in it. Toolbar "Text box" (`.tb-boxbtn` →
+  `addBoxBeside()`) puts one to the right of everything. API: `W.views.notes.addBox(x,y,w)`.
+- Left empty, a box removes itself on blur (`boxBlur`), with no undo entry. The × removes a box with
+  an Undo toast (`removeBox`).
+- Drag the top grip to move, the right edge to resize (`boxDrag`; the page auto-scrolls near an edge).
+- `sizeCanvas()` grows the canvas right and down past the furthest box so there is always room to
+  click; it sets `--cw`/`--ml` on the canvas.
+- Drops go to the box under the pointer (`bindDrop(canvasEl)`, `caretForDrop`).
+- Scroll memory now keeps the sideways position too (`l` beside `t` in `workspace_notes_scroll_v1`).
+- `duplicatePage` copies `boxes`, `cw`, `cx`.
+- Phones (<768 px): boxes are listed under the main text, fully editable; new boxes are made on a wider
+  screen (`addBox` returns null, the toolbar button is hidden). Print lays boxes out in flow.
+- Board-mode pages are unchanged and never get boxes.
+
+**Known limits**: boxes can overlap each other (as in OneNote); sync is still whole-page
+last-writer-wins, so two devices editing different boxes of the same page at once keep only the later
+save. Anything else that reads `page.html` directly (grep for it before relying on a feature) sees only
+the main text; `slimImages()` (storage saver) was extended to walk boxes too.
+
+**Tested** (real Chromium, Playwright): 22 box checks — click-to-create beside text and on bare canvas,
+typing stored in the box not the main text, main column width/position unchanged (full-width and
+centred pages), bold + checklist from the toolbar inside a box, TSV paste → table in the box, undo
+inside a box, main text still saving afterwards, toolbar button, move, resize, empty box vanishing,
+delete + Undo, image dropped on a box, search and word count including boxes, re-render keeping boxes
+and both scroll positions, pages without boxes unchanged, a 1,500-paragraph page (render and typing
+stay fast), phone list layout — plus the 29 v11.0 checks re-run, no page errors. NOT exercised: live
+Gist sync between devices, a real iPhone/iPad, Safari.
+
+### v11 — "Clarity Plus" (Dec 2026): new look, section tabs, easier capture
+
+She asked for the app to look premium (white ground, a little colour, Apple-like, easy to read), to
+keep every existing function, and for Notes to be as easy to drop things into as OneNote. NOT wanted:
+a Home dashboard, focus timer or habit tracker (offered, declined — "I want what I have, beautifully built").
+
+**Visual layer** — one appended CSS block, `v11 CLARITY PLUS`, at the end of the main `<style>`. It
+re-points the v10 tokens (`:root` + `[data-theme=dark]`) and restyles components; every selector,
+aria-label and API is unchanged. Know this before touching styles:
+- White content, soft-grey rail, ink text, blue accent `#2563EB`; dark theme is neutral graphite.
+- `--font-serif` now resolves to the system display sans (headings are heavy + tight); still no
+  external fonts.
+- The six `--jl-*` jewel tokens were re-hued (navy→blue, plum→violet, brass→coral, green, oxblood→rose,
+  slate→teal), so lanes, chips and table header styles recolour with no rule changes.
+- The sidebar is light in both `data-rail` values (Settings labels: "Soft grey" / "White"); nav icons sit
+  on identity tiles keyed by `data-view` (`--tile`, `--tile-i`).
+- Calendar blocks are solid lane tints (no left bar); Outlook events are white with a teal ring.
+- Version marker `data-app` + About card (now `11.1`).
+
+**Notes**
+- **Section tabs** (≥768 px): `.notes.np-tabs` puts `.np-sections` in a top row as OneNote-style
+  coloured tabs; `applyPaneW()` uses two columns (pages + editor) at those widths. Each tab carries
+  `--sec-c` (its colour) and `--sec-on` (`secOn()` picks dark or white text for contrast); the root
+  carries the current section's pair. Phones keep the drill-down. `SECTION_PALETTE` was refreshed
+  (same order of hues; a section with a stored `color` is untouched).
+- **Quick note** — sidebar button, `⌥N` from any view, palette entry, phone FAB (`.qn-fab`).
+  `W.shell.quickNote()` → `W.views.notes.quickNote()`: creates/reuses a "Quick notes" section, makes a
+  page titled `Note — Wed 16 Dec, 11:20`, focuses the body (`qnPending` covers the async view swap).
+- **Write where you click** (`marginClick`): click the blank page area beside a line → caret on that
+  line; click below the last line → new line at the end; double-click further down → blank lines are
+  padded to the click.
+- **Drop anything** (`bindDrop`/`onDrop`/`dropFiles`): several images at once; `.txt/.md/.csv/.tsv`
+  files (CSV/TSV become tables via `gridToTable`); text, links and formatted content dragged from
+  other apps (sanitised through `cleanRichHtml`/`cleanPaste`). Unsupported files are named in a toast.
+- **Paste**: Excel/Word put a picture of the cells on the clipboard beside the HTML — the HTML now
+  wins, so cells arrive as a table (before: an image). Tab-separated text → table (`tsvTable`); a bare
+  URL → a link (wraps the selection if there is one); several pictures paste together.
+- **Freeform boards** (existing `page.mode==="board"` pages): a plain click on empty canvas with the
+  Select tool starts a text box there (`quickText`); left empty it disappears without an undo entry;
+  Esc leaves a text box; empty text items are dropped on load. (A separate "New freeform page" button
+  was built and then removed in v11.1 — she wants one kind of page, see below.)
+- Toolbar: glyph buttons replaced with sprite icons (`list-ul`, `list-ol`, `checklist`, `toggle`,
+  `callout`, `hash`, `clear`, `page-link`, `para`, `bolt` added); it wraps on ≥1100 px so no tool is
+  hidden off-screen. The editor body/title no longer draw a focus ring.
+
+**Week**
+- Board cards show the parsed time as a chip (`.t-when`) and the title without it; the task's stored
+  title (and the card's aria-label) are unchanged — times still live in the title.
+- Phone: the `+` button is always in the title row; the action row scrolls sideways; hover-only card
+  buttons are hidden on touch (tap the card to edit or delete).
+
+**Tested** (real Chromium, Playwright; 31 checks): time chip, check-off, task modal, calendar drag +
+undo + peek, quick note (button + ⌥N), tabs, margin/below/double-click writing, image/CSV/link/HTML
+drops, Excel/TSV/URL/picture/Markdown pastes, scroll kept across re-render, hide panes, focus mode,
+new section, palette entry, freeform click-to-type; screenshots of every view light/dark at 1440 and
+390 px. NOT exercised: the live Gist sync, a real iPhone/iPad, and the handbook's jsdom suites
+(they are not in this repo).
+
+### v10.6.1 — Notes keeps your place
+
+Bug: switching apps/tabs and coming back threw the open note back to the top. Cause: the focus
+auto-pull (`focusPull` → `pull` → `applyRemote` → `rerender`) rebuilds the whole view, and
+`renderEditorContent()` ended with `edScrollEl.scrollTop=0`. Fix (NOTES module, `sc*` helpers):
+the editor's scroll position is remembered for the open page (`scTrack` on scroll) and put back by
+`scApply()` whenever the SAME page is rendered again — sync/focus pulls, `W.render()`, leaving Notes
+and returning, and a reload. Opening a DIFFERENT page still starts at the top. After a restore the
+position is re-asserted for up to 1.2 s (late images change the height) and released on the first
+user input (`scRelease`). Stored device-locally in `workspace_notes_scroll_v1` (`{id,t}`), flushed on
+`visibilitychange`→hidden and `pagehide`; never in the synced state. The section and page lists keep
+their scroll across full re-renders too (in memory only). Test: real Chromium — scroll the editor,
+then dispatch `focus` with a stubbed Gist GET, call `eng.pull()`, `W.render()`, reload; assert
+`.ed-scroll.scrollTop` is unchanged, and 0 after opening another page.
+Not changed: a reload still opens on Week (`ui.view` is not persisted), and a re-render still drops
+the caret/selection in the editor.
+
 ## Architecture
 
 - **One file.** All CSS/JS modules inline in `index.html` (~540 KB). Deploy = replace the file in this repo
