@@ -156,6 +156,25 @@ UI pieces:
 **Upgrade note:** devices still on ≤v10.5 drop the new keys when they merge and push. After any
 schema bump, hard-refresh EVERY device (phone included) before relying on sync.
 
+### v12.4 — Apple's type; the serif is gone (READ BEFORE TOUCHING FONTS)
+
+v12.2's serif titles (Fraunces) were live for about ten minutes. Her verdict, by voice: **"I don't like
+the fonts you have used… I like something polished and classy. This is the opposite of it. Think what
+fonts Apple would use. Look at the Apple website."** So:
+- **San Francisco everywhere.** `--font-ui` and `--font-serif` both start with
+  `-apple-system, BlinkMacSystemFont, "SF Pro Text"/"SF Pro Display"` — on her Mac and iPhone that is
+  SF Pro, supplied by the system, so nothing is embedded or fetched. (SF Pro cannot be redistributed,
+  which is another reason not to embed it.) Other devices fall back to their own system sans.
+- **apple.com's habits, read from its stylesheets:** headlines in SF Pro Display at weight 600 with
+  tracking close to zero and tight leading; body in SF Pro Text, regular, slight negative tracking;
+  near-black ink. Here: view title 30/600, note title 32/600, note h1–h3 26/21/17 at 600, body 16 with
+  `-.011em`; one weight ladder across the app (400 text · 500 controls and card titles · 600 emphasis).
+- The embedded Fraunces `@font-face` is removed (file back to ≈803 KB). **Do not reintroduce a serif,
+  a display face or any embedded webfont without asking her.** Her taste in type: Apple.
+- The v12.2 sidebar fade and everything in v12.3 are unchanged.
+- Could not be checked in the build session: how SF itself renders (the test machine has no SF; its
+  screenshots show a Linux fallback). Layout, wrapping and all 88 checks were verified with that fallback.
+
 ### v12.3 — the personal touches ("more premium, more me")
 
 On the call of 19 Dec 2026 she asked what would make the app feel like hers, was offered a list, and
@@ -214,7 +233,7 @@ Both asked for by voice, 19 Dec 2026:
   dark). Search field, the selected row and the icon tiles are translucent white "glass"; Quick note is
   a violet→blue gradient. The other rail setting ("White") is untouched; Settings now labels the two
   "Lilac fade" / "White".
-- **Fonts**: "can we play around with the fonts… surprise me" → **Fraunces** (SIL OFL 1.1, The Fraunces
+- **Fonts (SUPERSEDED by v12.4 — she disliked this)**: "can we play around with the fonts… surprise me" → **Fraunces** (SIL OFL 1.1, The Fraunces
   Project Authors) for page titles, note titles, note headings (h1–h3), the calendar range title, the
   sidebar name, dialog titles and empty-state headings. Body text, controls, chips and numbers stay in
   the system sans. `--font-serif` now resolves to Fraunces.
@@ -430,7 +449,7 @@ aria-label and API is unchanged. Know this before touching styles:
 - The sidebar is light in both `data-rail` values (Settings labels: "Soft grey" / "White"); nav icons sit
   on identity tiles keyed by `data-view` (`--tile`, `--tile-i`).
 - Calendar blocks are solid lane tints (no left bar); Outlook events are white with a teal ring.
-- Version marker `data-app` + About card (now `12.3`).
+- Version marker `data-app` + About card (now `12.4`).
 
 **Notes**
 - **Section tabs** (≥768 px): `.notes.np-tabs` puts `.np-sections` in a top row as OneNote-style
