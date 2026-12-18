@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="light" data-rail="study" data-app="11.2">
+<html lang="en" data-theme="light" data-rail="study" data-app="11.3">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -2266,6 +2266,21 @@ textarea.input{height:auto}
 .ed-canvas.wide>*{cursor:auto}
 .ed-canvas.wide>.ed-hold{cursor:text}
 .nb.auto{width:max-content;min-width:150px}
+/* v11.3 — the main text is a container too */
+.nb-slot{display:contents}
+.nb-main{z-index:1}
+.nb-main.docked{position:relative;left:auto;top:auto;align-self:flex-start}
+.nb{background:var(--bg-content)}
+.nb.nb-main.on,.nb.nb-main:focus-within{z-index:1;background:var(--bg-content)}
+.nb.nb-main.drag{z-index:5;background:var(--bg-surface)}
+@media(min-width:768px){
+  .nb-main>.editor{min-height:0;padding:16px 14px 12px;border-radius:10px}
+  .nb-main.docked{margin:0 -14px}
+  .nb-main.docked.auto{max-width:calc(100% + 28px)}
+  .nb-main.auto{min-width:240px}
+  /* a tall container keeps its move bar in reach while you scroll through it */
+  .nb-main>.nb-grip{position:sticky;top:0;left:auto;right:auto;margin-bottom:-14px;z-index:4}
+}
 .nb.auto .nb-body{min-width:0}
 .nb{position:absolute;z-index:2;border-radius:10px;box-shadow:0 0 0 1px transparent;transition:box-shadow 140ms var(--ease-out),background 140ms var(--ease-out)}
 .nb-body{min-height:0;padding:16px 14px 10px;outline:none;font-size:15.5px;border-radius:10px}
@@ -2297,6 +2312,7 @@ body.nb-dragging,body.nb-dragging *{cursor:grabbing !important;-webkit-user-sele
   .ed-canvas.has-boxes .ed-page .editor{min-height:0}
   .nb-body{padding:14px 34px 12px 14px}
   .nb-grip,.nb-rz{display:none}
+  .nb.nb-main{margin:0 !important;box-shadow:none !important;background:none !important}
   .nb-x{opacity:1;top:4px;right:4px;width:24px;height:24px}
   .tb-boxbtn{display:none}
 }
@@ -2306,6 +2322,8 @@ body.nb-dragging,body.nb-dragging *{cursor:grabbing !important;-webkit-user-sele
   .ed-canvas.has-boxes>.ed-hold>.ed-page{width:auto;margin:0}
   .nb{position:static !important;width:auto !important;max-width:none !important;margin:12pt 0;box-shadow:none}
   .nb-grip,.nb-x,.nb-rz{display:none !important}
+  .nb.nb-main{margin:0 !important}
+  .nb-main>.editor{padding:0 !important}
 }
 </style>
 </head>
@@ -5730,7 +5748,7 @@ var bodyEl=null, titleEl=null, metaWords=null, page=null;
 /* v11.1 — OneNote-style pages. A page is a canvas: the main text (page.html) plus any number of text
    boxes (page.boxes = [{id,x,y,w,html}]) you start by clicking empty space, then drag and resize.
    `bodyEl` is always the box that has the caret, so every editor feature works in every box. */
-var mainBodyEl=null, curBox=null, canvasEl=null, wrapEl=null, holdEl=null, sizeT=null, sizeRO=null;
+var mainBodyEl=null, curBox=null, canvasEl=null, wrapEl=null, holdEl=null, sizeT=null, sizeRO=null, mainEl=null, mainSlot=null, boxRO=null, nbDragging=false;
 var searchQ="", collapsed=false, mView=null, ro=null;
 var saveTimer=null, titleTimer=null;
 /* v7 writing engine state */
@@ -6310,7 +6328,7 @@ var src=id?pageById(id):page;
 if(!src) return null;
 var copy={id:C.uid(),notebookId:src.notebookId,sectionId:src.sectionId,
 title:(src.title||"Untitled")+" copy",tags:(src.tags||[]).slice(),html:src.html,
-boxes:(Array.isArray(src.boxes)&&src.boxes.length)?src.boxes.map(function(b){ return {id:C.uid(),x:b.x,y:b.y,w:b.w,html:b.html}; }):undefined,cw:src.cw,cx:src.cx,
+boxes:(Array.isArray(src.boxes)&&src.boxes.length)?src.boxes.map(function(b){ var o={id:C.uid(),x:b.x,y:b.y,w:b.w,html:b.html}; if(b.a) o.a=1; return o; }):undefined,cw:src.cw,cx:src.cx,m:(src.m&&typeof src.m==="object")?JSON.parse(JSON.stringify(src.m)):undefined,
 icon:src.icon,cover:src.cover,created:C.now(),updated:C.now()};
 stx().notes.pages.push(copy);
 nsel().sec=copy.sectionId; nsel().page=copy.id;
@@ -6534,7 +6552,8 @@ applyDensity();
 bindBody(bodyEl);
 mainBodyEl=bodyEl; curBox=null; wrapEl=wrap;
 (function(mb){ mb.addEventListener("focusin",function(){ activateBody(mb,null); }); })(bodyEl);
-wrap.appendChild(bodyEl);
+mainSlot=h("div.nb-slot"); mainEl=mainBox(bodyEl); mainSlot.appendChild(mainEl);
+wrap.appendChild(mainSlot);
 wrap.appendChild(renderBacklinks());
 wrap.addEventListener("mousedown",function(e){ marginClick(e,wrap); });
 bodyEl.addEventListener("click",bodyEmptyClick);
@@ -6544,7 +6563,7 @@ canvasEl.appendChild(holdEl);
 canvasEl.addEventListener("mousedown",canvasClick);
 bindDrop(canvasEl);
 edScrollEl.appendChild(canvasEl);
-renderBoxes(); watchCanvas();
+renderBoxes(); watchCanvas(); watchBoxes();
 edScrollEl.appendChild(railR); edScrollEl.appendChild(railB); edScrollEl.appendChild(codeToolsEl);
 scApply();
 }
@@ -6553,13 +6572,14 @@ scApply();
    lines down to the click, so you can start writing anywhere on the page (OneNote / Word style). */
 function marginClick(e,wrap){
 if(!mainBodyEl||e.button||e.target!==wrap) return;
+if(canBox()&&!mainDocked()){ if(titleEl&&e.clientY<titleEl.getBoundingClientRect().top) return; e.preventDefault(); boxAtPoint(e.clientX,e.clientY); return; }
 if(bodyEl!==mainBodyEl) activateBody(mainBodyEl,null);
 var br=bodyEl.getBoundingClientRect();
 if(e.clientY<br.top) return;
 e.preventDefault();
 if(e.clientX>br.right+6&&window.innerWidth>=768&&canvasEl){ boxAtPoint(e.clientX,e.clientY); return; } /* right of the text: a new box, OneNote-style */
 var r=null, below=e.clientY>br.bottom-2;
-if(below&&canBox()){ var lc=bodyEl.lastElementChild, lb=lc?lc.getBoundingClientRect().bottom:br.top; if(e.clientY>lb+BOX_GAP_Y){ boxAtPoint(e.clientX,e.clientY); return; } }
+if(below&&canBox()&&e.clientY>br.bottom+BOX_GAP_Y){ boxAtPoint(e.clientX,e.clientY); return; } /* well below the container: a new one; just under it: carry on in it */
 if(below){
 var last=bodyEl.lastElementChild;
 var empty=last&&last.tagName==="P"&&!last.textContent.replace(/[\u200b\s]/g,"")&&!last.querySelector("img");
@@ -6608,7 +6628,8 @@ onDrop(e);
 function caretForDrop(x,y){
 /* a drop on a text box goes into that box; anywhere else, into the main text */
 var hit=null; try{ hit=document.elementFromPoint(x,y); }catch(e){}
-var nbx=hit&&hit.closest?hit.closest(".nb"):null, tgt=nbx?$(".nb-body",nbx):mainBodyEl;
+var nbx=hit&&hit.closest?hit.closest(".nb"):null, tgt=nbx?($(".nb-body",nbx)||mainBodyEl):mainBodyEl;
+if(!nbx&&canBox()&&(hit===canvasEl||hit===holdEl||hit===wrapEl)&&boxAtPoint(x,y)) return;
 if(tgt&&tgt!==bodyEl){ var bx=null; if(nbx) pageBoxes(page).forEach(function(q){ if(q.id===nbx.dataset.box) bx=q; }); activateBody(tgt,bx); }
 var r=rangeAt(x,y);
 if(!r){ r=document.createRange(); r.selectNodeContents(bodyEl); r.collapse(false); }
@@ -6695,8 +6716,71 @@ if(canvasEl){ $$(".nb.on",canvasEl).forEach(function(x){ x.classList.remove("on"
 function caretInto(body){
 try{ body.focus(); var r=document.createRange(); r.selectNodeContents(body); r.collapse(true); var s=window.getSelection(); s.removeAllRanges(); s.addRange(r); }catch(e){}
 }
+/* v11.3 — the main text is a container like any other: same top bar to move it, same edge to size it.
+   It stays "docked" under the title until it is dragged; then page.m={x,y,w,a} holds its place on the
+   canvas. page.html is still its content, so sync, search and every older build read it as before. */
+var MAIN={main:1}, BOX_PUSH=12;
+function mainGeom(){ return (page&&page.m&&typeof page.m==="object")?page.m:null; }
+function mainDocked(){ var m=mainGeom(); return !canBox()||!(m&&typeof m.x==="number"&&typeof m.y==="number"); }
+function mainBox(body){
+var grip=h("div.nb-grip",{"data-tip":"Drag to move"},h("span.nb-dots",{"aria-hidden":"true"}));
+var rz=h("div.nb-rz",{"aria-hidden":"true"});
+var el=h("div.nb.nb-main.docked.auto",{},grip,body,rz);
+boxDrag(grip,MAIN,el,"move"); boxDrag(rz,MAIN,el,"size");
+return el;
+}
+function placeMain(){
+if(!mainEl||!mainSlot||!canvasEl||!page) return;
+var m=mainGeom(), docked=mainDocked(), want=docked?mainSlot:canvasEl;
+if(mainEl.parentNode!==want){ if(docked) mainSlot.appendChild(mainEl); else canvasEl.insertBefore(mainEl,holdEl?holdEl.nextSibling:null); }
+var auto=!m||!m.w||!!m.a;
+mainEl.classList.toggle("docked",docked); mainEl.classList.toggle("auto",auto);
+mainEl.style.left=docked?"":m.x+"px"; mainEl.style.top=docked?"":m.y+"px";
+mainEl.style.width=auto?"":m.w+"px";
+mainEl.style.maxWidth=(auto&&m&&m.w)?m.w+"px":"";
+}
+/* every container on the canvas that can be pushed: the boxes, and the main text once it is undocked */
+function movables(){
+var out=[]; pageBoxes(page).forEach(function(b){ var n=boxNode(b); if(n) out.push({g:b,el:n}); });
+if(mainEl&&!mainDocked()) out.push({g:page.m,el:mainEl});
+return out;
+}
+function boxRect(el){ var r=el.getBoundingClientRect(), c=canvasEl.getBoundingClientRect(); return {l:r.left-c.left,t:r.top-c.top,r:r.right-c.left,b:r.bottom-c.top}; }
+/* OneNote behaviour: when a container grows, whatever sits under it moves down instead of being buried.
+   Boxes that sit over the container (beside one of its lines) move with the text below the cursor. */
+function pushBelow(src,oldH,newH){
+if(!page||!canvasEl||!canBox()||nbDragging||!src.isConnected) return;
+var c=boxRect(src), oldB=c.t+oldH, d=newH-oldH, caretY=null;
+try{ if(src.contains(document.activeElement)){ var sl=window.getSelection(); if(sl&&sl.rangeCount){ var rr=sl.getRangeAt(0).getBoundingClientRect(); if(rr&&(rr.top||rr.bottom)) caretY=rr.top-canvasEl.getBoundingClientRect().top; } } }catch(e){}
+var list=movables().filter(function(o){ return o.el!==src; });
+list.forEach(function(o){ o.q=boxRect(o.el); });
+list.sort(function(a,b){ return a.q.t-b.q.t; });
+var floors=[], moved=false;
+list.forEach(function(o){
+var q=o.q, shift=0;
+if(q.l<c.r-2&&q.r>c.l+2){
+if(q.t>=oldB-2){ if(q.t<c.b+BOX_PUSH) shift=c.b+BOX_PUSH-q.t; }
+else if(caretY!=null&&q.t>caretY+6) shift=d;
+}
+floors.forEach(function(f){ if(q.l<f.r-2&&q.r>f.l+2&&q.t>=f.ob-2&&q.t<f.b+BOX_PUSH) shift=Math.max(shift,f.b+BOX_PUSH-q.t); });
+if(shift>0.5){ shift=Math.round(shift); o.g.y=Math.round((+o.g.y||0)+shift); o.el.style.top=o.g.y+"px"; floors.push({l:q.l,r:q.r,ob:q.b,b:q.b+shift}); moved=true; }
+});
+if(moved){ ENG.touch(page); ENG.save(false); }
+}
+function watchBoxes(){
+try{
+if(boxRO){ boxRO.disconnect(); boxRO=null; }
+if(typeof ResizeObserver==="undefined"||!canvasEl) return;
+boxRO=new ResizeObserver(function(es){
+es.forEach(function(en){ var el=en.target, hgt=el.offsetHeight, old=el._nbh; el._nbh=hgt; if(old==null||!el.isConnected) return; if(hgt>old+1) pushBelow(el,old,hgt); });
+sizeCanvasSoon();
+});
+$$(".nb",canvasEl).forEach(function(n){ boxRO.observe(n); });
+}catch(e){}
+}
 function renderBoxes(){
 if(!page||!canvasEl) return;
+placeMain();
 if(Array.isArray(page.boxes)){
 var keep=page.boxes.filter(function(b){ return b&&b.id&&!boxEmpty(b.html); });
 if(keep.length!==page.boxes.length) page.boxes=keep;
@@ -6721,6 +6805,7 @@ bindBody(body);
 del.addEventListener("mousedown",function(e){ e.preventDefault(); });
 del.addEventListener("click",function(){ removeBox(b,true); });
 boxDrag(grip,b,el,"move"); boxDrag(rz,b,el,"size");
+try{ if(boxRO) boxRO.observe(el); }catch(e){}
 return el;
 }
 function boxBlur(b,el,body){
@@ -6793,6 +6878,7 @@ function sizeCanvas(){
 if(!canvasEl||!edScrollEl||!page) return;
 var vw=edScrollEl.clientWidth||0, bs=pageBoxes(page), on=bs.length>0;
 canvasEl.classList.toggle("has-boxes",on);
+if(mainEl&&mainSlot&&(mainEl.parentNode===mainSlot)!==mainDocked()) placeMain();
 if(!canBox()||!vw){ canvasEl.classList.remove("wide"); canvasEl.style.minWidth=""; canvasEl.style.minHeight=""; canvasEl.style.removeProperty("--vw"); return; }
 /* the page always runs on to the right (OneNote-style): scroll right, click, write */
 canvasEl.classList.add("wide");
@@ -6804,8 +6890,10 @@ canvasEl.style.setProperty("--cw",Math.min(cw,vw)+"px");
 canvasEl.style.setProperty("--ml",Math.min(cx,Math.max(0,vw-cw))+"px");
 bs.forEach(function(b){ var n=boxNode(b); right=Math.max(right,b.x+(n?n.offsetWidth:b.w)); bottom=Math.max(bottom,b.y+(n?n.offsetHeight:60)); });
 }
+var und=!!(mainEl&&!mainDocked());
+if(und){ right=Math.max(right,page.m.x+mainEl.offsetWidth); bottom=Math.max(bottom,page.m.y+mainEl.offsetHeight); }
 canvasEl.style.minWidth=Math.max(vw+extra,right+extra)+"px";
-canvasEl.style.minHeight=on?(bottom+280)+"px":"";
+canvasEl.style.minHeight=(on||und)?(bottom+280)+"px":"";
 }
 try{ window.addEventListener("resize",function(){ if(canvasEl&&canvasEl.isConnected) sizeCanvas(); }); }catch(e){}
 /* panes hidden / resized / focus mode change the visible width without a window resize */
@@ -6816,15 +6904,27 @@ var lastW=edScrollEl.clientWidth; sizeRO=new ResizeObserver(function(){ var w=ed
 /* drag a box by its top bar; drag its right edge to change the width */
 function boxDrag(handle,b,el,kind){
 handle.addEventListener("pointerdown",function(e){
-if(e.button||window.innerWidth<768||!page) return;
+if(e.button||!canBox()) return;
 e.preventDefault();
-var p=page, sx=e.clientX, sy=e.clientY, ox=b.x, oy=b.y, ow=el.offsetWidth||b.w, sl=edScrollEl.scrollLeft, st=edScrollEl.scrollTop, moved=false, edge=null;
+var p=page, g=(b===MAIN)?mainGeom():b;
+var sx=e.clientX, sy=e.clientY, ox=g?(+g.x||0):0, oy=g?(+g.y||0):0, ow=el.offsetWidth||(g&&g.w)||320, sl=edScrollEl.scrollLeft, st=edScrollEl.scrollTop, moved=false, edge=null;
 function apply(ev){
 var dx=ev.clientX-sx+(edScrollEl.scrollLeft-sl), dy=ev.clientY-sy+(edScrollEl.scrollTop-st);
 if(!moved&&Math.abs(dx)+Math.abs(dy)<3) return;
-moved=true; el.classList.add("drag");
-if(kind==="size"){ b.w=Math.max(180,Math.round(ow+dx)); if(b.a){ delete b.a; el.classList.remove("auto"); el.style.maxWidth=""; } el.style.width=b.w+"px"; }
-else{ b.x=Math.max(0,Math.round(ox+dx)); b.y=Math.max(0,Math.round(oy+dy)); el.style.left=b.x+"px"; el.style.top=b.y+"px"; }
+if(!moved){
+moved=true; nbDragging=true; el.classList.add("drag");
+if(b===MAIN){
+if(!g){ p.m={a:1}; g=p.m; }
+if(kind==="move"&&mainDocked()){ /* lift the main text off the page from where it stands */
+var r=el.getBoundingClientRect(), cr=canvasEl.getBoundingClientRect();
+if(!g.w){ var mx=0; try{ var ws=getComputedStyle(wrapEl); mx=wrapEl.clientWidth-parseFloat(ws.paddingLeft)-parseFloat(ws.paddingRight)+28; }catch(x){} g.w=Math.round(Math.max(mx||0,r.width)); g.a=1; }
+ox=g.x=Math.max(0,Math.round(r.left-cr.left)); oy=g.y=Math.max(0,Math.round(r.top-cr.top));
+placeMain();
+}
+}
+}
+if(kind==="size"){ g.w=Math.max(180,Math.round(ow+dx)); if(g.a){ delete g.a; el.classList.remove("auto"); el.style.maxWidth=""; } el.style.width=g.w+"px"; }
+else{ g.x=Math.max(0,Math.round(ox+dx)); g.y=Math.max(0,Math.round(oy+dy)); el.style.left=g.x+"px"; el.style.top=g.y+"px"; }
 sizeCanvas();
 }
 function mv(ev){
@@ -6836,7 +6936,7 @@ if(vx||vy) edge=setInterval(function(){ edScrollEl.scrollLeft+=vx; edScrollEl.sc
 }
 function up(){
 document.removeEventListener("pointermove",mv); document.removeEventListener("pointerup",up); document.removeEventListener("pointercancel",up);
-clearInterval(edge); el.classList.remove("drag"); document.body.classList.remove("nb-dragging");
+clearInterval(edge); el.classList.remove("drag"); document.body.classList.remove("nb-dragging"); nbDragging=false;
 if(moved){ ENG.touch(p); ENG.save(false); sizeCanvas(); }
 }
 document.body.classList.add("nb-dragging");
@@ -6854,7 +6954,7 @@ boxAtPoint(e.clientX,e.clientY);
 function boxAtPoint(cx,cy){
 var cr=canvasEl.getBoundingClientRect(), sr=edScrollEl.getBoundingClientRect();
 var room=sr.right-cx-28;
-addBox(cx-cr.left-12,cy-cr.top-30,Math.max(300,Math.min(520,room)));
+return addBox(cx-cr.left-12,cy-cr.top-30,Math.max(300,Math.min(520,room)));
 }
 /* v11.2 — click any empty point of the main text and a box starts there, like OneNote. "Empty" means:
    well to the right of where that line's text ends, or well below the last line. Clicks on text, in
@@ -12115,7 +12215,7 @@ h("div.set-help","Claude reads your Outlook and Affinity and writes the results 
 }
 function aboutCard(){
 return card("info","About",[
-h("div.set-about-row",h("span.v","Workspace v11.2"),h("span.t3","·"),h("span","Clarity Plus design · section tabs · quick notes · drop anything")),
+h("div.set-about-row",h("span.v","Workspace v11.3"),h("span.t3","·"),h("span","Clarity Plus design · section tabs · quick notes · drop anything")),
 h("div.set-row",
 h("button.set-link",{type:"button",onclick:function(){ W.shell.shortcuts(); }},"Keyboard shortcuts",h("kbd","?"))),
 h("div.set-help","Offline-first single file. Everything lives in your browser + your private Gist."),
