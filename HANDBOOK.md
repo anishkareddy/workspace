@@ -156,7 +156,24 @@ UI pieces:
 **Upgrade note:** devices still on ≤v10.5 drop the new keys when they merge and push. After any
 schema bump, hard-refresh EVERY device (phone included) before relying on sync.
 
-### v12 — "Quiet instrument": the senior-designer pass, and Notes as a true OneNote canvas
+### v12.1 — colour kept (READ THIS BEFORE RESTYLING ANYTHING)
+
+v12.0 went live for a few minutes. On seeing the before/after pictures she wrote: **"I like the before
+version better — I like colours."** So:
+- The look is the **v11 Clarity Plus** look again, exactly: tinted lanes with coloured headers, solid
+  coloured section tabs, identity tiles in the sidebar, time/status/day pills, the blue Quick note,
+  the green progress bar and ring, the hint lines. Her taste, stated three times now: white ground,
+  colourful, OneNote-like. **Do not grey the app out or "quieten" colour again without asking her.**
+- The appended `v12` CSS block was cut down to what takes no colour away: the Notes container chrome
+  (frames and handles pick up the section colour), dialogs/toasts without the bounce, a neutral scrim
+  and solid dialog panels, AA-legible `--text-4`, the lane-hover and title-covering fixes, 44 px phone
+  toolbar buttons, the "Edited…" meta line, and hiding the AI bar until a key exists.
+- Everything in the "Notes: every block is a container" section below is unchanged and is the part of
+  v12 she asked for.
+- The full "quiet instrument" stylesheet is not in the app any more; the direction notes below are kept
+  only as a record of what was tried and rejected.
+
+### v12 — Notes as a true OneNote canvas (kept) and the "quiet instrument" restyle (REJECTED, see v12.1)
 
 Two pieces of feedback on v11.2, both hers:
 1. "It's still not right. The main text box should also be something that I can move around, the way
@@ -345,7 +362,7 @@ aria-label and API is unchanged. Know this before touching styles:
 - The sidebar is light in both `data-rail` values (Settings labels: "Soft grey" / "White"); nav icons sit
   on identity tiles keyed by `data-view` (`--tile`, `--tile-i`).
 - Calendar blocks are solid lane tints (no left bar); Outlook events are white with a teal ring.
-- Version marker `data-app` + About card (now `12.0`).
+- Version marker `data-app` + About card (now `12.1`).
 
 **Notes**
 - **Section tabs** (≥768 px): `.notes.np-tabs` puts `.np-sections` in a top row as OneNote-style

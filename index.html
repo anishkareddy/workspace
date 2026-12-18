@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="light" data-rail="study" data-app="12.0">
+<html lang="en" data-theme="light" data-rail="study" data-app="12.1">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -2326,230 +2326,75 @@ body.nb-dragging,body.nb-dragging *{cursor:grabbing !important;-webkit-user-sele
   .nb-main>.editor{padding:0 !important}
 }
 
-/* ===================== v12 — QUIET INSTRUMENT ===================== */
-/* A senior pass over v11: white page, near-black ink, ONE accent (blue) for selection, focus, links and
-   "now". Lane and section colour survive only as identity marks (a dot, a 2px edge, the calendar tint),
-   never as panel fills. Depth is hairlines; shadows only on things that float or are being dragged.
-   Motion is short and decelerating, no overshoot — except the tick when a task is completed.
-   Nothing is removed from the DOM: every selector, aria-label and function stays. */
-:root{
-  --text-4:#6B7280;
-  --r-xs:4px; --r-sm:6px; --r-md:8px; --r-lg:10px; --r-xl:14px;
-  --shadow-card:0 0 0 1px var(--border-hairline); --shadow-card-hover:0 0 0 1px var(--border-default);
-  --ease-out:cubic-bezier(.2,.8,.2,1); --ease-spring:cubic-bezier(.2,.8,.2,1); --ease-glide:cubic-bezier(.2,.8,.2,1);
-  --dur-fast:100ms; --dur-base:160ms; --dur-slow:220ms;
-}
-[data-theme=dark]{ --text-4:#868C98; --shadow-card:0 0 0 1px var(--border-hairline); --shadow-card-hover:0 0 0 1px var(--border-default); }
+/* ===================== v12.1 — COLOUR KEPT; containers, smoothness and fixes only ===================== */
+/* v12.0 ("quiet instrument") stripped the colour out of the app. She saw it and said: "I like the
+   before version better — I like colours." So the v11 CLARITY PLUS look stands exactly as it was:
+   tinted lanes, coloured section tabs, identity tiles, pills, the blue Quick note. This block keeps
+   only what does not take colour away: the Notes container chrome, smoother motion, solid dialogs,
+   legible small text, and the hover/touch fixes. Do NOT reintroduce the grey-out without asking her. */
+:root{ --text-4:#6B7280; --ease-spring:cubic-bezier(.2,.8,.2,1); }
+[data-theme=dark]{ --text-4:#868C98; }
 [data-rail=study] aside#sidebar,[data-rail=cream] aside#sidebar{--text-4:#6B7280}
 [data-theme=dark][data-rail=study] aside#sidebar,[data-theme=dark][data-rail=cream] aside#sidebar{--text-4:#868C98}
 
-/* — motion: one curve, three durations; chrome never bounces — */
-.modal{animation:modal-in 160ms var(--ease-out) both}
-.palette{animation:pal-in 160ms var(--ease-out) both}
-.toast{animation:toast-in 160ms var(--ease-out) both}
-@keyframes modal-in{from{opacity:0;transform:translateY(6px) scale(.985)}}
-@keyframes pal-in{from{opacity:0;transform:translateY(4px) scale(.99)}}
-@keyframes toast-in{from{opacity:0;transform:translateY(6px)}}
-.task-card.checking .t-check{animation:check-pop 180ms var(--ease-pop)}
-.week-progress .bar::after{display:none !important}
-.pg-row.flash{animation-duration:500ms}
-.task-card.drag-settle{transition:top 160ms var(--ease-out),left 160ms var(--ease-out),transform 160ms var(--ease-out)}
-.task-card.dragging{transform:scale(1.02)}
-.task-card:active{transform:none}
+/* — motion: dialogs and toasts arrive without a bounce; the tick keeps its pop — */
+.modal{animation:modal-in 180ms cubic-bezier(.2,.8,.2,1) both}
+.palette{animation:pal-in 180ms cubic-bezier(.2,.8,.2,1) both}
+.toast{animation:toast-in 180ms cubic-bezier(.2,.8,.2,1) both}
+@keyframes modal-in{from{opacity:0;transform:translateY(8px) scale(.985)}}
+@keyframes pal-in{from{opacity:0;transform:translateY(6px) scale(.99)}}
+@keyframes toast-in{from{opacity:0;transform:translateY(8px)}}
 
-/* — surfaces: solid, no glass; a neutral scrim — */
+/* — dialogs: a neutral scrim (the old one was a warm brown left from an earlier theme) and solid panels — */
 .backdrop{background:rgba(22,24,29,.32);-webkit-backdrop-filter:none;backdrop-filter:none}
 [data-theme=dark] .backdrop{background:rgba(0,0,0,.5)}
 .modal,.palette,.toast,.pop{background:var(--bg-surface);-webkit-backdrop-filter:none;backdrop-filter:none}
 [data-theme=dark] .modal,[data-theme=dark] .palette,[data-theme=dark] .toast,[data-theme=dark] .pop{background:var(--bg-elevated)}
-.modal{box-shadow:var(--shadow-modal)}
-.palette{border-radius:var(--r-xl);box-shadow:var(--shadow-xl)}
-.toast{border-radius:var(--r-lg);box-shadow:var(--shadow-md)}
-.pop{box-shadow:var(--shadow-popover)}
 
-/* — type: size and space carry the hierarchy — */
-.vh-title,.ed-title,.ds-title,.wtl-title{font-weight:700;letter-spacing:-.02em}
-.vh-title{font-size:24px;line-height:1.2}
-.ed-title{font-size:28px;line-height:1.2}
-.sb-name{font-size:15px;font-weight:650;letter-spacing:-.01em}
-.wcal-title{font-weight:650;font-size:17px;letter-spacing:-.015em}
-.wcal-dh .dd{font-weight:650;font-size:19px;letter-spacing:-.02em}
-.pk-title{font-weight:650}
-.field>label{font-size:12px;font-weight:500;letter-spacing:0;text-transform:none;color:var(--text-3)}
-.pg-group{font-size:12px;font-weight:500;letter-spacing:0;text-transform:none;color:var(--text-3)}
-.ed-meta{font-size:12px;color:var(--text-3);margin-bottom:12px}
-.ed-meta>span:first-child,.ed-meta>span:first-child+.mdot{display:none}
-
-/* — controls: three heights (32 header · 36 rail and inputs · 28 editor) — */
-.btn{height:32px;padding:0 12px;font-weight:500;border-radius:var(--r-md)}
-.btn-sm{height:28px;border-radius:var(--r-sm)}
-.btn-lg{height:36px;border-radius:var(--r-md)}
-.btn-ink,[data-theme=dark] .btn-ink{box-shadow:none}
-[data-theme=dark] .btn-ink{background:var(--bg-elevated);color:var(--text-1);box-shadow:0 0 0 1px var(--border-default)}
-[data-theme=dark] .btn-ink:hover{background:#2E3038}
-.btn-secondary{box-shadow:0 0 0 1px var(--border-default)}
-@media(hover:hover){.btn-secondary:hover{box-shadow:0 0 0 1px var(--border-strong)}}
-.view-head .btn-secondary[data-act=carry]{box-shadow:none;background:none;color:var(--text-2)}
-@media(hover:hover){.view-head .btn-secondary[data-act=carry]:hover{background:var(--bg-hover);box-shadow:none;color:var(--text-1)}}
-.input,.select,textarea.input{border-radius:var(--r-md)}
-.seg{border-radius:var(--r-md);padding:2px}
-.seg-thumb{top:2px;height:calc(100% - 4px);border-radius:var(--r-sm);box-shadow:0 0 0 1px var(--border-hairline),0 1px 2px rgba(22,24,29,.08)}
-.seg-btn{height:28px;font-weight:500}
-.chip{height:20px;font-weight:500}
-
-/* — sidebar: plain symbols, one quiet selection — */
-#sidebar{gap:2px}
-.sb-mark,[data-rail=study] aside#sidebar .sb-mark,[data-rail=cream] aside#sidebar .sb-mark{width:28px;height:28px;border-radius:var(--r-md);font-weight:700;font-size:14px}
-.sb-search,[data-rail=study] aside#sidebar .sb-search,[data-rail=cream] aside#sidebar .sb-search{height:36px;border-radius:var(--r-md)}
-.sb-item{height:36px;padding:0 10px;gap:10px;border-radius:var(--r-md);font-size:13.5px}
-.sb-item svg,.sb-item:hover svg,[data-rail=study] aside#sidebar .sb-item svg{box-sizing:border-box;width:18px;height:18px;padding:0;border-radius:0;background:none;color:var(--text-3)}
-.sb-item.active svg,[data-rail=study] aside#sidebar .sb-item.active svg,[data-rail=cream] aside#sidebar .sb-item.active svg{color:var(--text-1);background:none}
-.sb-item.active .lbl{font-weight:600}
-.sb-ind,[data-rail=study] aside#sidebar .sb-ind,[data-theme=dark] .sb-ind,[data-theme=dark][data-rail=study] aside#sidebar .sb-ind{height:36px;border-radius:var(--r-md);background:var(--bg-active);box-shadow:none;transition:transform 160ms var(--ease-out),opacity var(--dur-fast) var(--ease-out)}
-.sb-nav:not([data-ind]) .sb-item.active{background:var(--bg-active);box-shadow:none}
-.sb-item:active svg{transform:none}
-.sb-quick{height:36px;border-radius:var(--r-md);background:var(--bg-surface);color:var(--text-1);font-size:13.5px;font-weight:500;box-shadow:0 0 0 1px var(--border-default)}
-.sb-quick svg{color:var(--accent)}
-.sb-quick kbd,[data-rail=study] aside#sidebar .sb-quick kbd,[data-rail=cream] aside#sidebar .sb-quick kbd,[data-theme=dark] .sb-quick kbd,[data-theme=dark][data-rail=study] aside#sidebar .sb-quick kbd{background:var(--bg-sunken);color:var(--text-3)}
-.sb-quick:active{transform:none;background:var(--bg-sunken)}
-@media(hover:hover){.sb-quick:hover{background:var(--bg-surface);box-shadow:0 0 0 1px var(--border-strong)}}
-.sync-chip,.sb-foot-btn{height:32px;border-radius:var(--r-md)}
-.qn-btn{box-shadow:none;height:32px;border-radius:var(--r-md);font-weight:500}
-.qn-fab{border-radius:16px;box-shadow:var(--shadow-md)}
-
-/* — Week header: say the progress once — */
-.view-head{padding:20px 24px 0}
-.kpi-ring{display:none}
-.kpis{font-size:13px;color:var(--text-3)}
-.kpi b{font-weight:650;color:var(--text-1)}
-.week-progress{height:2px;margin-top:12px;border-radius:0;background:var(--border-hairline)}
-.week-progress .bar{border-radius:0;background:var(--text-1)}
-.week-foot{display:none}
-.week-empty{border:0;border-radius:0;background:none;margin:8px 24px 0}
-.week-empty .empty{padding:20px 0 4px;align-items:flex-start;text-align:left}
-.week-empty .empty-icon{display:none}
-.week-empty .empty-cta .hint{display:none}
-
-/* — Week board: lanes are columns, not panels — */
-.lanes{gap:24px;padding:20px 24px 32px}
-.lane,[data-theme=dark] .lane{background:none;box-shadow:none;border:0;border-radius:0}
-.lane.dragover{background:var(--accent-bg);border-radius:var(--r-lg);box-shadow:0 0 0 8px var(--accent-bg)}
-.lane-head{padding:0 2px 8px;border-radius:0;background:none;box-shadow:inset 0 -1px 0 var(--border-hairline)}
-.lane-head h2{font-size:13px;font-weight:650;letter-spacing:0;color:var(--text-1)}
-.lane-head .lane-count{background:none;height:auto;padding:0;font-weight:500;color:var(--text-3)}
-.lane-dot{width:8px;height:8px}
-.lane-body{padding:4px 0 0}
-.day-label{padding:12px 2px 0;font-size:11px;font-weight:600;letter-spacing:.05em}
-.task-card{padding:10px 12px;border-radius:var(--r-lg);box-shadow:var(--shadow-card);transition:box-shadow var(--dur-fast) var(--ease-out)}
-.t-title{font-weight:500;font-size:14px;line-height:1.4}
-.t-meta{gap:4px 10px;margin-top:4px}
-.t-when{height:auto;padding:0;border-radius:0;background:none;color:var(--text-2);font-size:12px;font-weight:500}
-.t-when svg{display:none}
-.lane .task-card .dayc,.task-card .chip-status.st-todo,.task-card .chip-status.st-done{display:none}
-.lane .t-meta:not(:has(> :not(.dayc):not(.st-todo):not(.st-done))){display:none}
-.task-card.done,.task-card.checking{opacity:1}
-.task-card.done .t-title,.task-card.checking .t-title{color:var(--text-3);background-size:0 1px}
-.task-card.done .t-meta{opacity:.75}
-.task-card[data-pri=High]::before{width:6px;height:6px;right:10px;top:10px}
-.quick-add{height:36px;margin:4px 0 8px;padding:0 10px;border-radius:var(--r-md)}
-.mchip-lane{height:20px;font-weight:500}
-/* hover actions: only on the card under the pointer, and never on top of its title */
+/* — hover actions: only on the card under the pointer, and never on top of its title — */
 @media(hover:hover){.lane.reveal-scope:hover .task-card:not(:hover):not(:focus-within) .hover-reveal{opacity:0}}
-.t-actions{top:5px;right:5px;background:var(--bg-surface);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:-14px 0 10px -2px var(--bg-surface)}
+.t-actions{background:var(--bg-surface);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:-14px 0 10px -2px var(--bg-surface)}
 .pg-acts{background:var(--bg-surface);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:-14px 0 10px -2px var(--bg-surface)}
+.pg-row.active .pg-acts{background:color-mix(in srgb,var(--sec-c,var(--accent)) 13%,var(--bg-surface));box-shadow:-14px 0 10px -2px color-mix(in srgb,var(--sec-c,var(--accent)) 13%,var(--bg-surface))}
 
-/* — Week calendar: a hairline frame, quieter done blocks, events above the now-line's text — */
-.wcal{padding:12px 24px 0}
-.wcal-frame{border-radius:var(--r-lg);box-shadow:0 0 0 1px var(--border-default)}
-.wcal-ev{border-radius:var(--r-sm)}
-@media(hover:hover){.wcal-ev:hover{box-shadow:0 0 0 1px color-mix(in srgb,var(--lane-c) 55%,transparent)}}
-.wcal-ev.sel,.wcal-ev:focus-visible{box-shadow:0 0 0 2px var(--lane-c)}
-.wcal-ev .ev-title{font-weight:600}
-.wcal-ev.done{background:color-mix(in srgb,var(--lane-c) 8%,var(--bg-surface))}
-.wcal-ev.done .ev-title,.wcal-ev.done .ev-time,.wcal-chip.done{text-decoration:none;background-image:none}
-.wcal-chip{height:24px;border-radius:var(--r-sm);font-weight:500}
-.wcal-ghost,.wcal-dragchip{box-shadow:0 0 0 2px var(--lane-c),var(--shadow-md)}
-.peek,.peek.evp{border-radius:var(--r-lg)}
-
-/* — Notes: tabs are labels with a colour mark; the page is paper — */
-.pg-row{height:56px;border-radius:var(--r-md);padding:0 12px}
-.pg-row .r1{font-size:13.5px;font-weight:600;letter-spacing:0}
-.pg-row .r2{font-size:12px}
-.pg-row.active{background:color-mix(in srgb,var(--sec-c,var(--accent)) 9%,var(--bg-surface));box-shadow:inset 2px 0 0 var(--sec-c,var(--accent))}
-.pg-row.active .r1{color:var(--text-1)}
-.pg-search{border-radius:var(--r-md)}
-@media(min-width:768px){
-  .notes.np-tabs .np-sections{padding:8px 14px 0 12px;gap:4px;border-bottom:1px solid var(--border-default)}
-  .notes.np-tabs .np-nb-btn{height:30px;font-size:13.5px;font-weight:650;border-radius:var(--r-md);background:none}
-  .notes.np-tabs .sec-list{gap:2px}
-  .notes.np-tabs .sec-row,[data-theme=dark] .notes.np-tabs .sec-row{height:34px;padding:0 12px;gap:8px;border-radius:var(--r-md) var(--r-md) 0 0;font-size:13px;font-weight:500;background:none;color:var(--text-2);transition:background var(--dur-fast) var(--ease-out),color var(--dur-fast) var(--ease-out)}
-  .notes.np-tabs .sec-row .dot{display:block;flex:none;width:8px;height:8px;border-radius:50%;background:var(--sec-c,var(--accent))}
-  .notes.np-tabs .sec-row .cnt{color:var(--text-4);opacity:1;font-size:12px;font-weight:500}
-  @media(hover:hover){.notes.np-tabs .sec-row:hover{background:var(--bg-hover);color:var(--text-1)}}
-  .notes.np-tabs .sec-row.active,[data-theme=dark] .notes.np-tabs .sec-row.active{height:34px;font-size:13px;font-weight:650;color:var(--text-1);background:color-mix(in srgb,var(--sec-c,var(--accent)) 10%,var(--bg-surface));box-shadow:inset 0 2px 0 var(--sec-c,var(--accent)),inset 1px 0 0 var(--border-hairline),inset -1px 0 0 var(--border-hairline)}
-  .notes.np-tabs .sec-row.active .cnt{opacity:1;color:var(--text-3)}
-  .notes.np-tabs .sec-new{height:34px;border-radius:var(--r-md) var(--r-md) 0 0;font-weight:500;font-size:13px}
-  .ed-toolbar{padding:6px 12px;gap:1px;box-shadow:inset 0 -1px 0 var(--border-hairline)}
-}
-.tb-btn{min-width:28px;height:28px;border-radius:var(--r-sm);color:var(--text-2)}
-.tb-btn svg{width:16px;height:16px}
-.tb-sep{width:0;margin:0 6px;background:none}
+/* — words — */
+.ed-meta>span:first-child,.ed-meta>span:first-child+.mdot{display:none}
 .ed-ai.nokey{display:none}
 
-/* — Notes containers: nothing at rest, a hairline when pointed at, a firmer line when you are in one — */
-.nb{border-radius:var(--r-md);box-shadow:0 0 0 1px transparent;transition:box-shadow var(--dur-fast) var(--ease-out)}
+/* — Notes containers: nothing at rest, a line when pointed at, a firmer line when you are in one — */
+.nb{border-radius:10px;box-shadow:0 0 0 1px transparent;transition:box-shadow 100ms cubic-bezier(.2,.8,.2,1)}
 @media(hover:hover){
   .nb:hover{box-shadow:0 0 0 1px var(--border-default)}
   .nb:hover .nb-grip,.nb:hover .nb-x{opacity:1}
-  .nb:hover .nb-rz::after{opacity:.35}
+  .nb:hover .nb-rz::after{opacity:.4}
   .nb-rz:hover::after{opacity:1 !important}
-  .nb-grip:hover{background:var(--bg-sunken)}
-  .nb-grip:hover .nb-dots{background:var(--text-3)}
+  .nb-grip:hover{background:color-mix(in srgb,var(--sec-c,var(--accent)) 12%,var(--bg-sunken))}
+  .nb-grip:hover .nb-dots{background:var(--sec-c,var(--accent))}
 }
-.nb.on,.nb:focus-within,.nb.nb-main.on,.nb.nb-main:focus-within{box-shadow:0 0 0 1px var(--border-strong);background:var(--bg-content)}
-.nb.on .nb-rz::after,.nb:focus-within .nb-rz::after{opacity:.35}
-.nb.drag,.nb.nb-main.drag{box-shadow:0 0 0 1px var(--border-strong),var(--shadow-md);background:var(--bg-content)}
-.nb.pushed{transition:top 160ms var(--ease-out),box-shadow var(--dur-fast) var(--ease-out)}
-.nb-grip{height:18px;border-radius:var(--r-md) var(--r-md) 0 0;background:transparent;transition:opacity var(--dur-fast) var(--ease-out),background var(--dur-fast) var(--ease-out)}
+.nb.on,.nb:focus-within,.nb.nb-main.on,.nb.nb-main:focus-within{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--sec-c,var(--accent)) 55%,var(--border-strong));background:var(--bg-content)}
+.nb.on .nb-rz::after,.nb:focus-within .nb-rz::after{opacity:.4}
+.nb.drag,.nb.nb-main.drag{box-shadow:0 0 0 1.5px var(--sec-c,var(--accent)),var(--shadow-md);background:var(--bg-content)}
+.nb.pushed{transition:top 160ms cubic-bezier(.2,.8,.2,1),box-shadow 100ms}
+.nb-grip{height:18px;border-radius:10px 10px 0 0;background:transparent;transition:opacity 100ms,background 100ms}
 .nb-dots{width:28px;height:3px;background:var(--border-strong)}
 .nb-x{right:-11px;top:-11px;width:24px;height:24px;border-radius:50%;background:var(--bg-surface);color:var(--text-3);box-shadow:0 0 0 1px var(--border-default)}
 .nb-x svg{width:11px;height:11px}
 .nb-rz{top:18px;right:-6px;width:12px}
-.nb-rz::after{top:6px;bottom:6px;left:5px;width:2px;height:auto;margin:0;border-radius:2px;background:var(--accent)}
-.nb-body{padding:22px 14px 12px;font-size:16px;line-height:1.6}
+.nb-rz::after{top:6px;bottom:6px;left:5px;width:2px;height:auto;margin:0;border-radius:2px;background:var(--sec-c,var(--accent))}
+.nb-body{padding:22px 14px 12px;font-size:16px;line-height:1.625}
 .ed-canvas.blank:not(:focus-within) .nb-main>.editor::before{content:"Click anywhere and start typing";position:absolute;left:14px;top:22px;color:var(--text-4);pointer-events:none;white-space:nowrap}
 @media(min-width:768px){
-  .nb-main>.editor{padding:22px 14px 12px;border-radius:var(--r-md);line-height:1.6}
+  .nb-main>.editor{padding:22px 14px 12px;border-radius:10px}
   .nb-main>.nb-grip{margin-bottom:-18px}
 }
-
-/* — Settings and empty states: plain symbols — */
-.set-head svg{box-sizing:border-box;width:18px;height:18px;padding:0;border-radius:0;background:none;color:var(--text-3)}
-.set-card,.co-card,.th-card,.rds-card,.tr-card{border-radius:var(--r-lg)}
-.empty-icon{background:none;box-shadow:none;width:auto;height:auto;color:var(--text-3)}
-.empty-icon::before{display:none}
 
 /* — touch: 44px targets — */
 @media(max-width:767px){
   .tb-btn{min-width:44px;height:44px}
   .nb-x{width:32px;height:32px;top:2px;right:2px;box-shadow:none;background:none}
-  .view-head{padding:16px 16px 0}
-  .lanes{padding:16px 16px 24px;gap:20px}
-  .wcal{padding:10px 12px 0}
   .ed-canvas.blank .nb-main>.editor::before{display:none}
 }
 @media(prefers-reduced-motion:reduce){.nb.pushed{transition:none}}
-/* v12 fit and finish */
-.lanes{grid-template-columns:repeat(4,minmax(264px,360px));gap:20px;justify-content:start}
-.lane-body{padding:4px 1px 0}
-.lane-head{margin:0 1px}
-.task-card.done .t-title,.task-card.checking .t-title{text-decoration:none}
-.wcal-chip.done .ct{text-decoration:none}
-.quick-add,.lane .quick-add{background:none;margin:4px 1px 8px}
-@media(max-width:767px){.lanes{grid-template-columns:repeat(4,86vw);gap:12px}}
-[data-theme=dark] .lane-head{background:none}
-[data-theme=dark] .lane-head h2{color:var(--text-1)}
-@media(max-width:767px){.kpi{white-space:nowrap}.kpis{flex-wrap:nowrap;font-size:12px;gap:6px}}
 </style>
 </head>
 <body>
@@ -4498,7 +4343,7 @@ h("button.wk-arrow",{type:"button","aria-label":"Next week",onclick:function(){ 
 h("span.week-label.tnum",C.fmtWeek(ui.week)),
 h("div.wk-mode",(function(sg){ $$(".seg-btn",sg).forEach(function(b,i){ b.setAttribute("aria-label",MODES[i].label); }); return sg; })(W.segmented(MODES,ui.weekMode,function(v){ ui.weekMode=v; if(W.store) W.store.saveUI(); rrKeep(); }))),
 h("div.vh-actions",
-h("button.btn.btn-ghost",{type:"button",onclick:function(){ openDayNotes(); }},icon("note",16),"Day notes"),
+h("button.btn.btn-ghost",{type:"button",onclick:function(){ openDayNotes(); }},icon("note",16),"Notes"),
 h("button.btn.btn-ghost",{type:"button",onclick:function(){ openBrainDump(); }},icon("sparkle",16),"Brain dump"),
 h("button.btn.btn-secondary",{type:"button",dataset:{act:"carry"},"data-tip":"Move incomplete tasks to next week",onclick:function(){ carryForwardNow(); }},"Carry forward",icon("arrow-r",15)),
 h("button.btn.btn-ink",{type:"button",dataset:{act:"new"},onclick:function(){ openTaskModal(null,{}); }},icon("plus",15),"New task"))),
@@ -12443,7 +12288,7 @@ h("div.set-help","Claude reads your Outlook and Affinity and writes the results 
 }
 function aboutCard(){
 return card("info","About",[
-h("div.set-about-row",h("span.v","Workspace v12.0"),h("span.t3","·"),h("span","Clarity Plus design · section tabs · quick notes · drop anything")),
+h("div.set-about-row",h("span.v","Workspace v12.1"),h("span.t3","·"),h("span","Clarity Plus design · section tabs · quick notes · drop anything")),
 h("div.set-row",
 h("button.set-link",{type:"button",onclick:function(){ W.shell.shortcuts(); }},"Keyboard shortcuts",h("kbd","?"))),
 h("div.set-help","Offline-first single file. Everything lives in your browser + your private Gist."),
