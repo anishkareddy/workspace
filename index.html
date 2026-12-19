@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="light" data-rail="study" data-app="12.5">
+<html lang="en" data-theme="light" data-rail="study" data-app="12.6">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -2718,6 +2718,61 @@ body{letter-spacing:-.006em}
   #main{transition:box-shadow 600ms ease}
   body.calm:has(.ed-canvas :focus) #main{box-shadow:none}
 }
+
+/* ===================== v12.6 — A CALM SIDEBAR + A GREETING ===================== */
+/* Her words on seeing 12.5: "too jazzy and not at all me… the purple and the shading and the fading…
+   make it more classy." So: NO gradients, blooms or fades in the chrome. The default rail is one flat,
+   deep aubergine (her own suggestion) with white type, plain line icons and quiet translucent pills;
+   the White rail stays as the alternative. A first draft with light blooms was thrown away
+   (kept only as v12.v126jazzy.css) — do not bring it back. */
+[data-rail=study] aside#sidebar,[data-theme=dark][data-rail=study] aside#sidebar{
+  background:#2E1A33; border-right:0;
+  --rail-glass:rgba(255,255,255,.08); --rail-glass-strong:rgba(255,255,255,.14);
+  --bg-hover:rgba(255,255,255,.07); --bg-active:rgba(255,255,255,.12);
+  --border-hairline:rgba(255,255,255,.12); --border-default:rgba(255,255,255,.18);
+  --text-1:#FFFFFF; --text-2:rgba(255,255,255,.86); --text-3:rgba(255,255,255,.68); --text-4:rgba(255,255,255,.6);
+  color:var(--text-1);
+}
+[data-theme=dark][data-rail=study] aside#sidebar{background:#22132A}
+[data-rail=study] aside#sidebar .sb-item,[data-rail=study] aside#sidebar .sb-foot .sb-item{color:var(--text-2)}
+[data-rail=study] aside#sidebar .sb-item.active{color:#FFF}
+[data-rail=study] aside#sidebar .sb-day,[data-rail=study] aside#sidebar .sb-day[data-mood=evening],[data-rail=study] aside#sidebar .sb-day[data-mood=night]{color:rgba(255,255,255,.7)}
+[data-rail=study] aside#sidebar .sb-mark,[data-theme=dark][data-rail=study] aside#sidebar .sb-mark{background:#FFF;color:#2E1A33;box-shadow:none}
+[data-rail=study] aside#sidebar .sb-search,[data-theme=dark][data-rail=study] aside#sidebar .sb-search{background:var(--rail-glass);border-color:transparent;color:var(--text-3);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+[data-rail=study] aside#sidebar .sb-search svg{color:var(--text-3)}
+[data-rail=study] aside#sidebar kbd,[data-theme=dark][data-rail=study] aside#sidebar kbd{background:rgba(255,255,255,.12);color:rgba(255,255,255,.78);border-color:transparent;box-shadow:none}
+[data-rail=study] aside#sidebar .sb-ind,[data-theme=dark][data-rail=study] aside#sidebar .sb-ind,[data-rail=study] aside#sidebar .sb-nav:not([data-ind]) .sb-item.active{background:var(--rail-glass-strong);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+[data-rail=study] aside#sidebar .sb-item svg,[data-theme=dark][data-rail=study] aside#sidebar .sb-item svg,[data-rail=study] aside#sidebar .sb-item.active svg,[data-rail=study] aside#sidebar .sb-item:hover svg{background:transparent;box-shadow:none;color:rgba(255,255,255,.82)}
+[data-rail=study] aside#sidebar .sb-item.active svg{color:#FFF}
+[data-rail=study] aside#sidebar .sb-foot,[data-theme=dark][data-rail=study] aside#sidebar .sb-foot{border-top-color:rgba(255,255,255,.12)}
+[data-rail=study] aside#sidebar .icon-btn{color:rgba(255,255,255,.7)}
+@media(hover:hover){[data-rail=study] aside#sidebar .icon-btn:hover{background:rgba(255,255,255,.1);color:#FFF}}
+[data-rail=study] aside#sidebar .sb-quick,[data-theme=dark][data-rail=study] aside#sidebar .sb-quick{background:#FFF;color:#2E1A33;box-shadow:none}
+[data-rail=study] aside#sidebar .sb-quick svg{color:#2E1A33}
+@media(hover:hover){[data-rail=study] aside#sidebar .sb-quick:hover,[data-theme=dark][data-rail=study] aside#sidebar .sb-quick:hover{background:#F3EEF5}}
+[data-rail=study] aside#sidebar .sb-quick kbd,[data-theme=dark][data-rail=study] aside#sidebar .sb-quick kbd{background:rgba(46,26,51,.1);color:#2E1A33}
+[data-rail=study] aside#sidebar ::-webkit-scrollbar-thumb{background:rgba(255,255,255,.26);border:2px solid transparent;background-clip:padding-box}
+[data-rail=study] aside#sidebar :focus-visible{outline-color:#FFF}
+@media(min-width:768px){
+  [data-rail=study] aside#sidebar,[data-theme=dark][data-rail=study] aside#sidebar{box-shadow:0 0 0 1px rgba(0,0,0,.12),0 12px 30px -18px rgba(46,26,51,.5)}
+}
+/* the White rail: plain white, no wash */
+[data-rail=cream] aside#sidebar{background:#FFFFFF}
+[data-theme=dark][data-rail=cream] aside#sidebar{background:#1C1C1E}
+/* no fades anywhere else in the chrome either */
+.week-progress .bar{background:var(--accent)}
+.wcal-col.today{background-image:none;background-color:color-mix(in srgb,var(--accent) 4%,transparent)}
+#main{background-image:none}
+/* the header greets her: a small line that follows the day, her name beneath it */
+.sb-logo{height:auto;min-height:44px;align-items:center;padding:2px 0 4px}
+.sb-name{display:flex;flex-direction:column;justify-content:center;gap:1px;min-width:0;flex:1;font-family:var(--font-ui);letter-spacing:0;line-height:1.15}
+.sb-hello{font-size:11.5px;font-weight:500;letter-spacing:.005em;color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sb-who{font-size:18px;font-weight:600;letter-spacing:-.018em;color:var(--text-1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sb-mark,[data-rail=study] aside#sidebar .sb-mark,[data-rail=cream] aside#sidebar .sb-mark{width:36px;height:36px;border-radius:12px;font-size:17px;font-weight:600}
+.sb-day{margin-top:4px}
+/* flat, not faded: the default section banner is one soft tint; Quick note on the White rail has no glow */
+.cv-wash{background:color-mix(in srgb,var(--c) 16%,var(--bg-surface))}
+[data-rail=cream] aside#sidebar .sb-quick{background:var(--accent);box-shadow:none}
 </style>
 </head>
 <body>
@@ -4279,7 +4334,7 @@ var side=h("aside#sidebar",{role:"navigation","aria-label":"Main"});
 if(ui.sidebar) side.setAttribute("data-collapsed","");
 side.appendChild(h("div.sb-logo",
 h("span.sb-mark","A"),
-h("span.sb-name","Workspace"),
+h("span.sb-name",h("span.sb-hello","Welcome back"),h("span.sb-who","Anishka")),
 h("button.icon-btn.sb-collapse",{type:"button","aria-label":"Collapse sidebar","data-tip":"Collapse","data-kbd":"⌘+B",onclick:toggleSidebar},icon("chevron-l",15))));
 side.appendChild(h("div.sb-day",""));
 side.appendChild(h("button.sb-search",{type:"button","aria-label":"Search",onclick:function(){ W.palette.open(); }},
@@ -4324,6 +4379,7 @@ themeBtn.setAttribute("data-tip","Theme: "+(pref.charAt(0).toUpperCase()+pref.sl
    afternoon, a softer "winding down" in the evening. Reads today's tasks; never writes anything. */
 function dayLine(){
 try{
+try{ var hi=$(".sb-hello"); if(hi){ var hh0=new Date().getHours(), g=hh0<5?"Up late":(hh0<12?"Good morning":(hh0<17?"Good afternoon":(hh0<22?"Good evening":"Still here"))); if(hi.textContent!==g) hi.textContent=g; } }catch(e0){}
 var el=$(".sb-day"); if(!el) return;
 var CK=window.__WS&&window.__WS.C, now=new Date(), hr=now.getHours(), mins=hr*60+now.getMinutes();
 var wk=CK.weekKey(now), dk=["mon","tue","wed","thu","fri","sat","sun"][(now.getDay()+6)%7];
@@ -12586,7 +12642,7 @@ h("div.set-row",W.segmented([
 ],ui.theme,function(v){ W.theme.apply(v); }))),
 h("div.field",h("label","Sidebar"),
 h("div.set-row",W.segmented([
-{v:"study",label:"Lilac fade"},{v:"cream",label:"White"}
+{v:"study",label:"Aubergine"},{v:"cream",label:"White"}
 ],ui.rail==="cream"?"cream":"study",function(v){ W.theme.setRail(v); }))),
 h("div.set-help","System follows your device. The sidebar can sit on a soft grey or match the white page.")
 ]);
@@ -12744,7 +12800,7 @@ h("div.set-help","Claude reads your Outlook and Affinity and writes the results 
 }
 function aboutCard(){
 return card("info","About",[
-h("div.set-about-row",h("span.v","Workspace v12.5"),h("span.t3","·"),h("span","Clarity Plus design · section tabs · quick notes · drop anything")),
+h("div.set-about-row",h("span.v","Workspace v12.6"),h("span.t3","·"),h("span","Clarity Plus design · section tabs · quick notes · drop anything")),
 h("div.set-row",
 h("button.set-link",{type:"button",onclick:function(){ W.shell.shortcuts(); }},"Keyboard shortcuts",h("kbd","?"))),
 h("div.set-help","Offline-first single file. Everything lives in your browser + your private Gist."),

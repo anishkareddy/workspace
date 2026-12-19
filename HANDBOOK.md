@@ -773,3 +773,15 @@ and polished it looks — make a list of all of it and then implement it in mine
   (desktop, not board mode). Anything that positions against the top of `.ed-scroll` must add `tbH()`.
 - The desktop panes have 8px margins: do not write tests against absolute x positions.
 - Not verifiable on the build machine: real San Francisco rendering, Safari's backdrop-filter, a real phone.
+
+## v12.6 — a calm sidebar and a greeting (READ BEFORE ADDING ANY GRADIENT)
+
+Her reaction to 12.5's lilac-fade sidebar: "too jazzy and not at all me… the purple and the shading and
+the fading… make it more classy." A first 12.6 draft with light blooms behind glass was thrown away unseen.
+- **No gradients, blooms or fades in the chrome.** Sidebar, Quick note, week progress bar, today column,
+  default section banner (`.cv-wash`) are flat. The patterned covers she picks herself are untouched.
+- Default rail (`data-rail=study`, Settings label "Aubergine") is one flat deep aubergine `#2E1A33`
+  (dark theme `#22132A`): white type, plain line icons (no coloured tiles), quiet translucent pills, white
+  Quick note. The "White" rail (`cream`) is plain white. Both are in Settings → sidebar style.
+- Header: "Workspace" is replaced by a greeting that follows the clock (Good morning / afternoon / evening,
+  "Up late" before 5, "Still here" after 22) over her name; set in `dayLine()` (`.sb-hello`, `.sb-who`).
