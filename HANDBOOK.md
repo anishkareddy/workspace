@@ -802,3 +802,15 @@ What the picture does, and what is now built (block `v12.7` at the end of `v12.c
 - Still flat everywhere: no gradients, blooms or fades in the chrome.
 - The greeting header ("Good morning / Anishka") is in the build but she has parked it ("for later") —
   do not iterate on it until she raises it.
+
+## v12.8 — two-tone headings (her Apple Store references)
+
+She approved 12.7's colour ("this is the perfect aubergine") and sent two Apple Store pictures for type:
+the big semibold "Store" title in one deep colour, and "The latest. Wonderful and colourful choices." —
+first phrase coloured, the rest grey, same weight. Applied to "the greeting… maybe page headings too":
+- Tokens `--head` (aubergine `#4A1D4F`, dark `#D9B8E0`) and `--head-2` (grey `#6E6E73`, dark `#98989D`).
+- Greeting: one wrapping line, 22px semibold — "Good morning," in `--head`, "Anishka" in `--head-2`.
+  The A tile now shows only when the sidebar is collapsed.
+- Week title: "Weekly Actions" in `--head` + the week ("14–20 December") in `--head-2` (`.vh-a`/`.vh-b`),
+  34px semibold; the small date in the toolbar is hidden because the title carries it. Other view titles
+  and note titles (`.ed-title`) take `--head`. Headings inside a note stay black — they are her content.

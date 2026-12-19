@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="light" data-rail="study" data-app="12.7">
+<html lang="en" data-theme="light" data-rail="study" data-app="12.8">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -2792,6 +2792,29 @@ html[data-theme=dark][data-rail=study]{--bg-app:#14111B}
 /* the sidebar carried its own blue accent since v11 — it takes the anchor too */
 [data-rail=study] aside#sidebar,[data-rail=cream] aside#sidebar{--accent:#4A1D4F;--accent-hover:#5C2A62;--accent-text:#4A1D4F;--accent-bg:rgba(74,29,79,.10);--ring:rgba(74,29,79,.55)}
 [data-theme=dark][data-rail=study] aside#sidebar,[data-theme=dark][data-rail=cream] aside#sidebar{--accent:#93609E;--accent-hover:#A06DAB;--accent-text:#D9B8E0;--accent-bg:rgba(147,96,158,.18);--ring:rgba(147,96,158,.7)}
+
+/* ===================== v12.8 — TWO-TONE HEADINGS (her Apple Store references) ===================== */
+/* Her pictures: Apple's "Store" title — big, semibold, in one deep colour — and the line "The latest.
+   Wonderful and colourful choices." — first phrase in the colour, the rest in grey, same weight.
+   Applied to the greeting, the page titles and note titles. Colour = her aubergine, never Apple's wine. */
+:root{--head:#4A1D4F;--head-2:#6E6E73}
+[data-theme=dark]{--head:#D9B8E0;--head-2:#98989D}
+.vh-title{font-size:34px;font-weight:600;letter-spacing:-.016em;line-height:1.08;color:var(--head)}
+.vh-title .vh-b{color:var(--head-2);font-variant-numeric:tabular-nums}
+.week-head .week-label{display:none}
+.week-head.compact .vh-b{display:none}
+.ed-title{color:var(--head)}
+.ed-title:empty::before{color:color-mix(in srgb,var(--head) 38%,transparent)}
+@media(max-width:767px){.vh-title{font-size:28px}}
+/* the greeting: one two-tone line that wraps; the A tile only shows when the sidebar is collapsed */
+.sb-logo{align-items:flex-start;padding:6px 0 4px}
+#sidebar:not([data-collapsed]) .sb-mark{display:none}
+.sb-name{display:block;flex:1;min-width:0;padding-left:4px;font-size:22px;font-weight:600;letter-spacing:-.014em;line-height:1.14;white-space:normal}
+.sb-hello,.sb-who{display:inline;font-size:inherit;font-weight:inherit;letter-spacing:inherit;white-space:normal;overflow:visible}
+.sb-hello,[data-rail=study] aside#sidebar .sb-hello,[data-rail=cream] aside#sidebar .sb-hello{color:var(--head)}
+.sb-who,[data-rail=study] aside#sidebar .sb-who,[data-rail=cream] aside#sidebar .sb-who{color:var(--head-2)}
+.sb-day{margin-top:6px}
+.vh-title .vh-b{white-space:nowrap}
 </style>
 </head>
 <body>
@@ -4353,7 +4376,7 @@ var side=h("aside#sidebar",{role:"navigation","aria-label":"Main"});
 if(ui.sidebar) side.setAttribute("data-collapsed","");
 side.appendChild(h("div.sb-logo",
 h("span.sb-mark","A"),
-h("span.sb-name",h("span.sb-hello","Welcome back"),h("span.sb-who","Anishka")),
+h("span.sb-name",h("span.sb-hello","Welcome back,")," ",h("span.sb-who","Anishka")),
 h("button.icon-btn.sb-collapse",{type:"button","aria-label":"Collapse sidebar","data-tip":"Collapse","data-kbd":"⌘+B",onclick:toggleSidebar},icon("chevron-l",15))));
 side.appendChild(h("div.sb-day",""));
 side.appendChild(h("button.sb-search",{type:"button","aria-label":"Search",onclick:function(){ W.palette.open(); }},
@@ -4398,7 +4421,7 @@ themeBtn.setAttribute("data-tip","Theme: "+(pref.charAt(0).toUpperCase()+pref.sl
    afternoon, a softer "winding down" in the evening. Reads today's tasks; never writes anything. */
 function dayLine(){
 try{
-try{ var hi=$(".sb-hello"); if(hi){ var hh0=new Date().getHours(), g=hh0<5?"Up late":(hh0<12?"Good morning":(hh0<17?"Good afternoon":(hh0<22?"Good evening":"Still here"))); if(hi.textContent!==g) hi.textContent=g; } }catch(e0){}
+try{ var hi=$(".sb-hello"); if(hi){ var hh0=new Date().getHours(), g=(hh0<5?"Up late":(hh0<12?"Good morning":(hh0<17?"Good afternoon":(hh0<22?"Good evening":"Still here"))))+","; if(hi.textContent!==g) hi.textContent=g; } }catch(e0){}
 var el=$(".sb-day"); if(!el) return;
 var CK=window.__WS&&window.__WS.C, now=new Date(), hr=now.getHours(), mins=hr*60+now.getMinutes();
 var wk=CK.weekKey(now), dk=["mon","tue","wed","thu","fri","sat","sun"][(now.getDay()+6)%7];
@@ -4774,7 +4797,7 @@ var thisWK=C.weekKey(new Date()), nextWK=C.addDays(thisWK,7);
 var ring=ringSVG(pct);
 var head=h("header.view-head.week-head",{class:ui.weekMode!=="board"?"compact":null},
 h("div.vh-row",
-h("h1.vh-title","Weekly Actions"),
+h("h1.vh-title",h("span.vh-a","Weekly Actions")," ",h("span.vh-b",(function(){ try{ var p=String(ui.week).split("-"), a=new Date(+p[0],+p[1]-1,+p[2]), b=new Date(+p[0],+p[1]-1,+p[2]+6), M=["January","February","March","April","May","June","July","August","September","October","November","December"]; return a.getMonth()===b.getMonth()?(a.getDate()+"–"+b.getDate()+" "+M[b.getMonth()]):(a.getDate()+" "+M[a.getMonth()]+" – "+b.getDate()+" "+M[b.getMonth()]); }catch(e){ return C.fmtWeek(ui.week); } })())),
 h("div.vh-actions",
 h("div.kpis",{"aria-label":"Progress"},
 h("span.kpi.tnum",h("b",String(open))," open"),h("span.kpi-dot"),
@@ -12819,7 +12842,7 @@ h("div.set-help","Claude reads your Outlook and Affinity and writes the results 
 }
 function aboutCard(){
 return card("info","About",[
-h("div.set-about-row",h("span.v","Workspace v12.7"),h("span.t3","·"),h("span","Clarity Plus design · section tabs · quick notes · drop anything")),
+h("div.set-about-row",h("span.v","Workspace v12.8"),h("span.t3","·"),h("span","Clarity Plus design · section tabs · quick notes · drop anything")),
 h("div.set-row",
 h("button.set-link",{type:"button",onclick:function(){ W.shell.shortcuts(); }},"Keyboard shortcuts",h("kbd","?"))),
 h("div.set-help","Offline-first single file. Everything lives in your browser + your private Gist."),
