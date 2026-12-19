@@ -785,3 +785,19 @@ the fading… make it more classy." A first 12.6 draft with light blooms behind 
   Quick note. The "White" rail (`cream`) is plain white. Both are in Settings → sidebar style.
 - Header: "Workspace" is replaced by a greeting that follows the clock (Good morning / afternoon / evening,
   "Up late" before 5, "Still here" after 22) over her name; set in `dayLine()` (`.sb-hello`, `.sb-who`).
+
+## v12.7 — lavender ground, one aubergine anchor (supersedes the 12.6 sidebar; READ BEFORE CHANGING COLOUR)
+
+She rejected the 12.6 dark aubergine sidebar too ("still doesn't look great… you're not using the colour
+in the picture") and sent a reference picture — "not a template, but something you can reference".
+What the picture does, and what is now built (block `v12.7` at the end of `v12.css`):
+- Ground: pale lavender `#F6F3FB` (`--bg-app` when `data-rail=study`, Settings label "Lavender"). The
+  sidebar is transparent and sits straight on it; the page is the white sheet. Dark: `#14111B`.
+- One anchor colour, sampled from her picture: `--accent:#7056AA` (hover `#644B9C`, text `#5E4596`,
+  dark `#8A70CC`). It carries Quick note, New task, the active view tab (Board/Calendar/Timeline — the
+  `.view-head .seg:has(.seg-btn svg)` thumb), "Add task", links, ticks, focus rings, the progress bar.
+  Apple blue is gone as the accent. NOTE: `aside#sidebar` re-declares `--accent` (since v11) — change both.
+- Sidebar: plain line icons, active row `#E7E1F2`, lavender monogram tile, no tiles, shadows or glass.
+- Still flat everywhere: no gradients, blooms or fades in the chrome.
+- The greeting header ("Good morning / Anishka") is in the build but she has parked it ("for later") —
+  do not iterate on it until she raises it.
