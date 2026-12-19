@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="light" data-rail="study" data-app="12.4">
+<html lang="en" data-theme="light" data-rail="study" data-app="12.5">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -2541,6 +2541,182 @@ body{letter-spacing:-.006em}
 @media(min-width:768px){
   body,#app{transition:background-color 900ms cubic-bezier(.2,.8,.2,1)}
   body.calm:has(.ed-canvas :focus),body.calm:has(.ed-canvas :focus) #app{background-color:var(--bg-content)}
+}
+
+/* ===================== v12.5 — THE APPLE PASS ===================== */
+/* Her ask: "do a thorough audit of how Apple designs its website — colours, Liquid Glass, animations,
+   how sleek and polished it looks — make a list, then implement it in mine." The list is in the
+   handbook (v12.5). What it means here, in Apple's own terms:
+   · Liquid Glass is a FUNCTIONAL LAYER — bars, menus, sheets and the sidebar float above content and let
+     it show through; content itself (cards, notes, tables) is never glass.
+   · Capsules and concentric corners. · Apple's neutrals and one clear blue, with vivid system colours
+     for identity (her colours stay — only re-tuned to Apple's palette). · Soft, wide shadows.
+   · Short quiet transitions; things that float arrive with a small scale, and controls give on press. */
+:root{
+  --bg-app:#F5F5F7; --bg-sunken:#EFEFF2; --bg-hover:rgba(0,0,0,.045); --bg-active:rgba(0,0,0,.08);
+  --text-1:#1D1D1F; --text-2:#424245; --text-3:#6E6E73; --text-4:#75757A; --ink:#1D1D1F;
+  --border-hairline:rgba(0,0,0,.08); --border-default:rgba(0,0,0,.14); --border-strong:rgba(0,0,0,.28);
+  --accent:#0071E3; --accent-hover:#0077ED; --accent-text:#0066CC; --accent-bg:rgba(0,113,227,.10); --accent-bg-strong:rgba(0,113,227,.18);
+  --info:#0071E3; --info-bg:rgba(0,113,227,.09); --ring:rgba(0,125,250,.6); --ring-soft:rgba(0,125,250,.24);
+  --ok:#248A3D; --ok-bg:rgba(52,199,89,.15); --warn:#B25000; --warn-bg:rgba(255,149,0,.15); --danger:#D70015; --danger-bg:rgba(255,59,48,.10); --purple:#5E5CE6;
+  /* identity colours re-tuned to Apple's system palette: vivid mark, darker ink, soft tint */
+  --jl-navy-text:#0060C8; --jl-navy:#007AFF; --jl-navy-bg:rgba(0,122,255,.12);
+  --jl-plum-text:#4B49C9; --jl-plum:#5E5CE6; --jl-plum-bg:rgba(94,92,230,.13);
+  --jl-brass-text:#B24A00; --jl-brass:#FF9500; --jl-brass-bg:rgba(255,149,0,.16);
+  --jl-green-text:#1C7A34; --jl-green:#34C759; --jl-green-bg:rgba(52,199,89,.16);
+  --jl-oxblood-text:#C4123F; --jl-oxblood:#FF2D55; --jl-oxblood-bg:rgba(255,45,85,.11);
+  --jl-slate-text:#007A8C; --jl-slate:#30B0C7; --jl-slate-bg:rgba(48,176,199,.15);
+  --shadow-xs:0 0 0 1px rgba(0,0,0,.05),0 1px 2px rgba(0,0,0,.04);
+  --shadow-sm:0 0 0 1px rgba(0,0,0,.05),0 2px 8px rgba(0,0,0,.05),0 10px 26px -8px rgba(0,0,0,.12);
+  --shadow-md:0 0 0 1px rgba(0,0,0,.06),0 8px 30px rgba(0,0,0,.12);
+  --shadow-lg:0 0 0 1px rgba(0,0,0,.06),0 20px 60px rgba(0,0,0,.18);
+  --shadow-xl:0 0 0 1px rgba(0,0,0,.07),0 30px 90px rgba(0,0,0,.24);
+  --r-xs:7px; --r-sm:10px; --r-md:12px; --r-lg:16px; --r-xl:26px;
+  /* Liquid Glass: tint + backdrop + a bright rim (the specular edge) + a soft float shadow */
+  --lg-bg:rgba(255,255,255,.66); --lg-bg-strong:rgba(255,255,255,.8);
+  --lg-filter:saturate(180%) blur(20px);
+  --lg-rim:inset 0 0 0 1px rgba(255,255,255,.6),inset 0 1px 0 rgba(255,255,255,.95);
+  --lg-float:0 0 0 1px rgba(0,0,0,.06),0 10px 34px rgba(0,0,0,.13);
+  --ease-apple:cubic-bezier(.32,.72,0,1);
+}
+[data-theme=dark]{
+  --bg-app:#000000; --bg-content:#0F0F11; --bg-surface:#1C1C1E; --bg-elevated:#2C2C2E; --bg-sunken:#0A0A0B; --bg-hover:rgba(255,255,255,.07); --bg-active:rgba(255,255,255,.12);
+  --text-1:#F5F5F7; --text-2:#D1D1D6; --text-3:#A1A1A6; --text-4:#8E8E93; --ink:#F5F5F7; --on-ink:#1D1D1F;
+  --border-hairline:rgba(255,255,255,.09); --border-default:rgba(255,255,255,.15); --border-strong:rgba(255,255,255,.3);
+  --accent:#0A84FF; --accent-hover:#3395FF; --accent-text:#2997FF; --accent-bg:rgba(10,132,255,.16); --accent-bg-strong:rgba(10,132,255,.28);
+  --info:#0A84FF; --ring:rgba(10,132,255,.7); --ring-soft:rgba(10,132,255,.3);
+  --ok:#30D158; --ok-bg:rgba(48,209,88,.18); --warn:#FF9F0A; --warn-bg:rgba(255,159,10,.18); --danger:#FF453A; --danger-bg:rgba(255,69,58,.16); --purple:#7D7AFF;
+  --jl-navy-text:#64B0FF; --jl-navy:#0A84FF; --jl-navy-bg:rgba(10,132,255,.2);
+  --jl-plum-text:#A09EFF; --jl-plum:#7D7AFF; --jl-plum-bg:rgba(125,122,255,.2);
+  --jl-brass-text:#FFB84D; --jl-brass:#FF9F0A; --jl-brass-bg:rgba(255,159,10,.2);
+  --jl-green-text:#5FE080; --jl-green:#30D158; --jl-green-bg:rgba(48,209,88,.18);
+  --jl-oxblood-text:#FF7A95; --jl-oxblood:#FF375F; --jl-oxblood-bg:rgba(255,55,95,.18);
+  --jl-slate-text:#6FD3E6; --jl-slate:#40C8E0; --jl-slate-bg:rgba(64,200,224,.18);
+  --shadow-xs:0 0 0 1px rgba(255,255,255,.07); --shadow-sm:0 0 0 1px rgba(255,255,255,.08),0 10px 26px -8px rgba(0,0,0,.6);
+  --shadow-md:0 0 0 1px rgba(255,255,255,.09),0 10px 36px rgba(0,0,0,.55); --shadow-lg:0 0 0 1px rgba(255,255,255,.09),0 22px 64px rgba(0,0,0,.6); --shadow-xl:0 0 0 1px rgba(255,255,255,.1),0 32px 96px rgba(0,0,0,.66);
+  --lg-bg:rgba(34,34,36,.62); --lg-bg-strong:rgba(40,40,43,.8);
+  --lg-rim:inset 0 0 0 1px rgba(255,255,255,.1),inset 0 1px 0 rgba(255,255,255,.2);
+  --lg-float:0 0 0 1px rgba(0,0,0,.5),0 12px 38px rgba(0,0,0,.5);
+}
+[data-rail=study] aside#sidebar,[data-rail=cream] aside#sidebar{--text-1:#1D1D1F;--text-2:#424245}
+[data-theme=dark][data-rail=study] aside#sidebar,[data-theme=dark][data-rail=cream] aside#sidebar{--text-1:#F5F5F7;--text-2:#D1D1D6}
+
+/* — the glass layer: everything that floats above content — */
+.pop,.toast,.palette,.float-tb,.peek.evp{background:var(--lg-bg-strong);-webkit-backdrop-filter:var(--lg-filter);backdrop-filter:var(--lg-filter);box-shadow:var(--lg-rim),var(--lg-float)}
+[data-theme=dark] .pop,[data-theme=dark] .toast,[data-theme=dark] .palette,[data-theme=dark] .float-tb{background:var(--lg-bg-strong)}
+.modal,[data-theme=dark] .modal{background:color-mix(in srgb,var(--bg-surface) 90%,transparent);-webkit-backdrop-filter:var(--lg-filter);backdrop-filter:var(--lg-filter);box-shadow:var(--lg-rim),var(--shadow-xl);border-radius:var(--r-xl)}
+.palette{border-radius:22px}
+.pop{border-radius:16px;padding:5px}
+.menu-item{border-radius:11px;height:34px}
+.pal-item{border-radius:12px}
+.toast{border-radius:999px;padding:9px 12px 9px 12px}
+.backdrop{background:rgba(0,0,0,.26)}
+[data-theme=dark] .backdrop{background:rgba(0,0,0,.5)}
+.float-tb{border-radius:999px;padding:4px 6px}
+.float-tb .tb-btn{color:var(--text-1);border-radius:999px}
+.float-tb .tb-sep{background:var(--border-default)}
+@media(hover:hover){.float-tb .tb-btn:hover{background:var(--bg-hover);color:var(--text-1)}}
+/* the Week header floats over the board: cards slide beneath it */
+.view-head{background:var(--lg-bg);-webkit-backdrop-filter:var(--lg-filter);backdrop-filter:var(--lg-filter)}
+/* phone: the tab bar is a floating capsule */
+@media(max-width:767px){
+  #tabbar{left:12px;right:12px;bottom:calc(8px + env(safe-area-inset-bottom));height:60px;padding:0 8px;border:0;border-radius:999px;background:var(--lg-bg);-webkit-backdrop-filter:var(--lg-filter);backdrop-filter:var(--lg-filter);box-shadow:var(--lg-rim),var(--lg-float)}
+  .qn-fab{bottom:calc(80px + env(safe-area-inset-bottom));box-shadow:var(--lg-rim),0 10px 26px -6px color-mix(in srgb,var(--accent) 60%,transparent)}
+}
+/* desktop: the sidebar and the page are two rounded panes on a soft grey ground, as in macOS 26 */
+@media(min-width:768px){
+  #app{background:var(--bg-app)}
+  #sidebar{margin:8px 0 8px 8px;height:calc(100% - 16px);border-radius:22px;overflow:hidden}
+  [data-rail=study] aside#sidebar{box-shadow:var(--lg-rim),0 0 0 1px rgba(72,58,160,.10),0 12px 30px -14px rgba(72,58,160,.35)}
+  [data-rail=cream] aside#sidebar{box-shadow:var(--lg-rim),0 0 0 1px var(--border-hairline),0 12px 30px -16px rgba(0,0,0,.2)}
+  [data-theme=dark][data-rail=study] aside#sidebar,[data-theme=dark][data-rail=cream] aside#sidebar{box-shadow:var(--lg-rim),0 0 0 1px rgba(0,0,0,.6)}
+  #main{margin:8px;border-radius:22px;overflow:hidden;box-shadow:0 0 0 1px var(--border-hairline),0 12px 30px -18px rgba(0,0,0,.18)}
+  /* Notes: the toolbar is a glass bar that the page scrolls under */
+  .np-editor:not(.board-mode) .ed-toolbar{position:absolute;z-index:40;top:8px;left:10px;right:10px;padding:6px 10px;border:0;border-radius:18px;background:var(--lg-bg);-webkit-backdrop-filter:var(--lg-filter);backdrop-filter:var(--lg-filter);box-shadow:var(--lg-rim),0 0 0 1px rgba(0,0,0,.05),0 8px 24px -8px rgba(0,0,0,.14)}
+  .np-editor:not(.board-mode) .ed-scroll::before{content:"";display:block;height:var(--tbh,0px)}
+  .np-editor:not(.board-mode) .ed-canvas{min-height:calc(100% - var(--tbh,0px))}
+  .nb-main>.nb-grip{top:calc(var(--tbh,0px) - 6px)}
+}
+
+/* — shape: capsules for controls, concentric corners for containers — */
+.btn,.btn-sm,.btn-lg{border-radius:980px}
+.btn{padding:0 15px}
+.seg{border-radius:980px;padding:3px;background:rgba(118,118,128,.12);border-color:transparent}
+.seg-thumb{border-radius:980px;background:var(--bg-surface);box-shadow:0 0 0 .5px rgba(0,0,0,.06),0 2px 6px rgba(0,0,0,.12),inset 0 1px 0 rgba(255,255,255,.9)}
+[data-theme=dark] .seg{background:rgba(118,118,128,.24)}
+[data-theme=dark] .seg-thumb{background:#636366;box-shadow:0 2px 6px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.14)}
+.seg-btn{border-radius:980px}
+.sb-search,[data-rail=study] aside#sidebar .sb-search,[data-rail=cream] aside#sidebar .sb-search,.pg-search,.sb-quick{border-radius:980px}
+.icon-btn{border-radius:980px}
+.input,.select,textarea.input{border-radius:12px}
+.input:focus,.select:focus,textarea.input:focus{border-color:var(--accent);box-shadow:0 0 0 4px var(--ring-soft)}
+.sb-item,.sb-ind,[data-rail=study] aside#sidebar .sb-ind{border-radius:14px}
+.task-card{border-radius:16px}
+.lane{border-radius:22px}
+.lane-head{border-radius:22px 22px 0 0}
+.wcal-frame{border-radius:22px}
+.wcal-ev{border-radius:10px}
+.wcal-chip{border-radius:980px}
+.sec-banner{border-radius:18px}
+.pg-row{border-radius:14px}
+.nb,.nb-main>.editor{border-radius:14px}
+.nb-grip{border-radius:14px 14px 0 0}
+.set-card,.co-card,.th-card,.rds-card,.tr-card,.card{border-radius:20px}
+.quick-add{border-radius:14px}
+.sb-mark,[data-rail=study] aside#sidebar .sb-mark{border-radius:10px}
+
+/* — colour: Apple's blue for the main action, neutrals for the rest, vivid accents kept — */
+.btn-ink{background:var(--accent);color:#FFF;box-shadow:none}
+@media(hover:hover){.btn-ink:hover{background:var(--accent-hover)}}
+.btn-ink:active{background:#006EDB}
+[data-theme=dark] .btn-ink{background:var(--accent);color:#FFF;box-shadow:none}
+[data-theme=dark] .btn-ink:hover{background:var(--accent-hover)}
+.btn-secondary{background:rgba(118,118,128,.12);box-shadow:none;color:var(--text-1)}
+@media(hover:hover){.btn-secondary:hover{background:rgba(118,118,128,.2);box-shadow:none}}
+[data-theme=dark] .btn-secondary{background:rgba(118,118,128,.28)}
+.editor a,.editor a:link{color:var(--accent-text);text-decoration:none}
+.editor a:hover{text-decoration:underline}
+::selection{background:rgba(0,113,227,.24)}
+.switch[aria-checked=true]{background:#34C759}
+.week-progress{height:5px;background:rgba(118,118,128,.14)}
+.week-progress .bar{background:linear-gradient(90deg,#0071E3 0%,#5E5CE6 38%,#BF5AF2 68%,#FF375F 100%)}
+.kpi-ring .fg{stroke:var(--accent)}
+.task-card{box-shadow:0 0 0 1px rgba(0,0,0,.05),0 1px 2px rgba(0,0,0,.04),0 6px 18px -10px rgba(0,0,0,.14)}
+[data-theme=dark] .task-card{box-shadow:0 0 0 1px rgba(255,255,255,.08)}
+.wcal-col.today{background-image:linear-gradient(180deg,color-mix(in srgb,var(--accent) 7%,transparent),color-mix(in srgb,var(--accent) 2.5%,transparent) 60%)}
+
+/* — focus: Apple's blue ring — */
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.editor:focus-visible,.ed-title:focus-visible,.input:focus-visible,.pal-input input:focus-visible,.palette input:focus-visible,.pg-search input:focus-visible,[contenteditable]:focus-visible{outline:none}
+
+/* — scrollbars: thin, rounded, out of the way — */
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-thumb{background:rgba(0,0,0,.22);border-radius:980px;border:2px solid transparent;background-clip:padding-box}
+::-webkit-scrollbar-thumb:hover{background:rgba(0,0,0,.4);border:2px solid transparent;background-clip:padding-box}
+[data-theme=dark] ::-webkit-scrollbar-thumb{background:rgba(255,255,255,.26);border:2px solid transparent;background-clip:padding-box}
+
+/* — motion: quiet colour changes; floating things arrive with a small scale; controls give on press — */
+.btn,.icon-btn,.tb-btn,.sb-item,.pg-row,.sec-row,.menu-item,.pal-item,.chip,.seg-btn{transition:background-color 200ms ease,color 200ms ease,box-shadow 200ms ease,opacity 200ms ease,transform 240ms var(--ease-apple)}
+.btn:active,.sb-quick:active,.qn-btn:active{transform:scale(.97)}
+.icon-btn:active,.tb-btn:active{transform:scale(.92)}
+.task-card{transition:box-shadow 240ms ease,transform 320ms var(--ease-apple)}
+@media(hover:hover){.task-card:hover{transform:translateY(-1px);box-shadow:0 0 0 1px rgba(0,0,0,.06),0 2px 6px rgba(0,0,0,.05),0 14px 30px -12px rgba(0,0,0,.2)}}
+.modal{animation:lg-sheet 380ms var(--ease-apple) both}
+.palette{animation:lg-sheet 320ms var(--ease-apple) both}
+.pop{animation:lg-pop 260ms var(--ease-apple) both;transform-origin:50% 0}
+.toast{animation:lg-toast 420ms var(--ease-apple) both}
+.float-tb{animation:lg-pop 220ms var(--ease-apple) both}
+@keyframes lg-sheet{from{opacity:0;transform:translateY(14px) scale(.96)}}
+@keyframes lg-pop{from{opacity:0;transform:scale(.92)}}
+@keyframes lg-toast{from{opacity:0;transform:translateY(16px) scale(.94)}}
+::view-transition-old(root){animation:vt-out 140ms ease both}
+::view-transition-new(root){animation:lg-view 360ms var(--ease-apple) both}
+.vt-fallback{animation:lg-view 360ms var(--ease-apple) both}
+@keyframes lg-view{from{opacity:0;transform:translateY(8px)}}
+@media(prefers-reduced-motion:reduce){.modal,.palette,.pop,.toast,.float-tb,.vt-fallback{animation:none}.btn:active,.icon-btn:active,.tb-btn:active,.task-card:hover{transform:none}}
+@media(min-width:768px){
+  #main{transition:box-shadow 600ms ease}
+  body.calm:has(.ed-canvas :focus) #main{box-shadow:none}
 }
 </style>
 </head>
@@ -6843,7 +7019,7 @@ canvasEl.appendChild(holdEl);
 canvasEl.addEventListener("mousedown",canvasClick);
 bindDrop(canvasEl);
 edScrollEl.appendChild(canvasEl);
-renderBoxes(); watchCanvas(); watchBoxes();
+renderBoxes(); watchCanvas(); watchBoxes(); syncTbH();
 edScrollEl.appendChild(railR); edScrollEl.appendChild(railB); edScrollEl.appendChild(codeToolsEl);
 scApply();
 }
@@ -7144,8 +7320,8 @@ if(!page||!canvasEl||!mainBodyEl||!canBox()) return;
 var cr=canvasEl.getBoundingClientRect(), sr=edScrollEl.getBoundingClientRect(), br=mainBodyEl.getBoundingClientRect();
 var lc=mainBodyEl.lastElementChild, lb=lc?lc.getBoundingClientRect().bottom:br.top;
 var x, y, w=380;
-if(lb>sr.top+40&&lb+150<sr.bottom&&br.left>=sr.left-4){ x=br.left; y=lb+30; }
-else{ x=Math.max(sr.left+24,sr.right-w-40); y=sr.top+70; }
+if(lb>sr.top+40+tbH()&&lb+150<sr.bottom&&br.left>=sr.left-4){ x=br.left; y=lb+30; }
+else{ x=Math.max(sr.left+24,sr.right-w-40); y=sr.top+70+tbH(); }
 x-=cr.left; y-=cr.top;
 /* never start exactly on top of another box */
 for(var k=0;k<12;k++){ if(!pageBoxes(page).some(function(o){ return Math.abs(o.x-x)<40&&Math.abs(o.y-y)<40; })) break; y+=56; }
@@ -7184,6 +7360,17 @@ canvasEl.style.minHeight=(on||und)?(bottom+280)+"px":"";
 }
 try{ window.addEventListener("resize",function(){ if(canvasEl&&canvasEl.isConnected) sizeCanvas(); }); }catch(e){}
 /* panes hidden / resized / focus mode change the visible width without a window resize */
+var tbRO=null;
+function syncTbH(){
+try{
+var tb=$(".ed-toolbar",root); if(!edScrollEl) return;
+var fl=!!(tb&&window.innerWidth>=768&&getComputedStyle(tb).position==="absolute");
+edScrollEl.style.setProperty("--tbh",(fl?tb.offsetHeight+8:0)+"px");
+if(tbRO){ tbRO.disconnect(); tbRO=null; }
+if(tb&&typeof ResizeObserver!=="undefined"){ var last=tb.offsetHeight; tbRO=new ResizeObserver(function(){ if(tb.offsetHeight!==last){ last=tb.offsetHeight; var f2=window.innerWidth>=768&&getComputedStyle(tb).position==="absolute"; if(edScrollEl) edScrollEl.style.setProperty("--tbh",(f2?last+8:0)+"px"); } }); tbRO.observe(tb); }
+}catch(e){}
+}
+function tbH(){ try{ return parseFloat(edScrollEl.style.getPropertyValue("--tbh"))||0; }catch(e){ return 0; } }
 function watchCanvas(){
 try{ if(sizeRO){ sizeRO.disconnect(); sizeRO=null; } if(typeof ResizeObserver==="undefined"||!edScrollEl) return;
 var lastW=edScrollEl.clientWidth; sizeRO=new ResizeObserver(function(){ var w=edScrollEl?edScrollEl.clientWidth:0; if(w&&w!==lastW){ lastW=w; if(canvasEl&&canvasEl.isConnected) sizeCanvas(); } }); sizeRO.observe(edScrollEl); }catch(e){}
@@ -12557,7 +12744,7 @@ h("div.set-help","Claude reads your Outlook and Affinity and writes the results 
 }
 function aboutCard(){
 return card("info","About",[
-h("div.set-about-row",h("span.v","Workspace v12.4"),h("span.t3","·"),h("span","Clarity Plus design · section tabs · quick notes · drop anything")),
+h("div.set-about-row",h("span.v","Workspace v12.5"),h("span.t3","·"),h("span","Clarity Plus design · section tabs · quick notes · drop anything")),
 h("div.set-row",
 h("button.set-link",{type:"button",onclick:function(){ W.shell.shortcuts(); }},"Keyboard shortcuts",h("kbd","?"))),
 h("div.set-help","Offline-first single file. Everything lives in your browser + your private Gist."),

@@ -746,3 +746,30 @@ prefer links/covers for heavy media.
 2. Never create a new Gist for the user (splits their cloud) — the app's Settings guard warns about this.
 3. Routine changes: edit the scheduled task's prompt (Cowork → Scheduled), not the app.
 4. Ship: updated `index.html` (and this handbook if the system changed) → user drag-drops to repo → verify live.
+
+## v12.5 — the Apple pass (audit of apple.com and Liquid Glass, applied)
+
+Her ask: "a thorough audit of how Apple designs its website — colours, Liquid Glass, animations, how sleek
+and polished it looks — make a list of all of it and then implement it in mine." Everything lives in the
+`v12.5` block at the end of `v12.css` plus one small JS patch (`syncTbH`). **Her colours and her Apple type
+(v12.4) stay.** Do not grey the app again (see v12.1).
+
+### The audit → what it became here
+| What Apple does | Source | In the Workspace |
+|---|---|---|
+| Near-black text `#1d1d1f` on white, light grey fill `#f5f5f7`, grey secondary `#6e6e73`, hairlines ~8% black | apple.com stylesheets | `--text-1/2/3`, `--bg-app`, `--border-*` re-pointed; dark = true black ground, `#1c1c1e` surfaces, `#f5f5f7` text |
+| One blue for action: buttons `#0071e3` (hover `#0077ed`, pressed `#006edb`), links `#06c`, dark links `#2997ff` | apple.com `.button`, `a` | `--accent*`; primary button (`.btn-ink`) is blue, not black; editor links blue, underline on hover only |
+| Colour is vivid but confined to identity and status | apple.com / system palette | lanes and sections keep their colours, re-tuned to Apple's system hues (blue, indigo, orange, green, pink, teal) |
+| Pill buttons (`border-radius:980px`), capsule controls, concentric corners (inner radius = outer − padding) | apple.com `.button`; WWDC25 "Get to know the new design system" | buttons, segmented controls, search fields, chips, toasts, selection bar are capsules; cards 16, lanes/calendar/panes 22, dialogs 26 |
+| Liquid Glass is a functional layer for controls and navigation that floats above content; never used for content | Apple newsroom 9 Jun 2025; HIG Materials; "Adopting Liquid Glass" | glass (`--lg-*`: translucent tint + `saturate(180%) blur(20px)` + bright rim + soft float shadow) on: menus, command palette/quick-jump, toasts, selection bar, dialogs, Week header, Notes toolbar, phone tab bar, sidebar edge. Cards, notes, tables stay solid |
+| Bars float; content scrolls beneath and shows through | HIG Materials | Notes toolbar is a floating glass bar (page scrolls under it, `--tbh` reserves the space); phone tab bar is a floating capsule; sidebar and page are two rounded panes on the grey ground |
+| Soft, wide, low-contrast shadows instead of hard borders | apple.com tiles/modals | `--shadow-*` rewritten |
+| Blue focus ring | apple.com `:focus` (`#0071e3`, `rgba(0,125,250,.6)`) | `:focus-visible` 2px blue; inputs get a 4px soft blue ring |
+| Quiet motion: short colour fades; things that float arrive with a small scale and settle; controls give when pressed; reduced motion respected | apple.com transitions; WWDC25 "Meet Liquid Glass" | 200ms fades; `lg-sheet/lg-pop/lg-toast/lg-view` with `--ease-apple`; `:active` scale on buttons; all off under `prefers-reduced-motion` |
+
+### Rules for the next person
+- Glass only on things that float. If it holds her content, it is solid.
+- `--tbh` is set by `syncTbH()` (toolbar height + 8) and only when the toolbar is `position:absolute`
+  (desktop, not board mode). Anything that positions against the top of `.ed-scroll` must add `tbH()`.
+- The desktop panes have 8px margins: do not write tests against absolute x positions.
+- Not verifiable on the build machine: real San Francisco rendering, Safari's backdrop-filter, a real phone.
