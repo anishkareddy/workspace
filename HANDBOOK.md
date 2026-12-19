@@ -793,8 +793,9 @@ in the picture") and sent a reference picture — "not a template, but something
 What the picture does, and what is now built (block `v12.7` at the end of `v12.css`):
 - Ground: pale lavender `#F6F3FB` (`--bg-app` when `data-rail=study`, Settings label "Lavender"). The
   sidebar is transparent and sits straight on it; the page is the white sheet. Dark: `#14111B`.
-- One anchor colour, sampled from her picture: `--accent:#7056AA` (hover `#644B9C`, text `#5E4596`,
-  dark `#8A70CC`). It carries Quick note, New task, the active view tab (Board/Calendar/Timeline — the
+- One anchor colour: DEEP AUBERGINE `--accent:#4A1D4F` (hover `#5C2A62`, dark theme `#93609E`). Not the
+  picture's own violet `#7056AA` — that was tried first and she said "it's become lilac". The picture
+  shows where the colour goes, not which colour. It carries Quick note, New task, the active view tab (Board/Calendar/Timeline — the
   `.view-head .seg:has(.seg-btn svg)` thumb), "Add task", links, ticks, focus rings, the progress bar.
   Apple blue is gone as the accent. NOTE: `aside#sidebar` re-declares `--accent` (since v11) — change both.
 - Sidebar: plain line icons, active row `#E7E1F2`, lavender monogram tile, no tiles, shadows or glass.

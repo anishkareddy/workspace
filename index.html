@@ -2720,21 +2720,21 @@ body{letter-spacing:-.006em}
 }
 
 /* ===================== v12.7 — LAVENDER GROUND, ONE AUBERGINE ANCHOR ===================== */
-/* Her reference picture (19 Dec): a pale lavender sidebar, and ONE deep violet-aubergine used for every
+/* Her reference picture (19 Dec): a pale lavender sidebar, and ONE colour used for every
    primary control — Quick note, the active view tab, New task, "Add task", links — "an anchor… tying it
-   all together". Colours below are sampled from that picture. Flat throughout: no gradients, blooms or
+   all together". The lavender is sampled from the picture; the anchor is DEEP AUBERGINE #4A1D4F — her colour. (A first pass used the picture's own violet #7056AA and she called it "lilac": the picture shows WHERE the colour goes, not WHICH colour.) Flat throughout: no gradients, blooms or
    fades in the chrome (her verdict on 12.5's lilac fade: "too jazzy… not me… make it more classy").
    Two throwaway drafts are kept only as files: v12.v126jazzy.css (blooms) and v12.v126.css (dark rail). */
 :root{
-  --accent:#7056AA; --accent-hover:#644B9C; --accent-text:#5E4596; --on-accent:#FFFFFF;
-  --accent-bg:rgba(112,86,170,.10); --accent-bg-strong:rgba(112,86,170,.19);
-  --ring:rgba(112,86,170,.55); --ring-soft:rgba(112,86,170,.22);
+  --accent:#4A1D4F; --accent-hover:#5C2A62; --accent-text:#4A1D4F; --on-accent:#FFFFFF;
+  --accent-bg:rgba(74,29,79,.10); --accent-bg-strong:rgba(74,29,79,.19);
+  --ring:rgba(74,29,79,.55); --ring-soft:rgba(74,29,79,.22);
   --text-1:#1C1728; --ink:#1C1728;
 }
 [data-theme=dark]{
-  --accent:#8A70CC; --accent-hover:#977EDA; --accent-text:#BDAAF0;
-  --accent-bg:rgba(138,112,204,.18); --accent-bg-strong:rgba(138,112,204,.3);
-  --ring:rgba(138,112,204,.7); --ring-soft:rgba(138,112,204,.3);
+  --accent:#93609E; --accent-hover:#A06DAB; --accent-text:#D9B8E0;
+  --accent-bg:rgba(147,96,158,.18); --accent-bg-strong:rgba(147,96,158,.3);
+  --ring:rgba(147,96,158,.7); --ring-soft:rgba(147,96,158,.3);
   --text-1:#F5F5F7; --ink:#F5F5F7;
 }
 html[data-rail=study]{--bg-app:#F6F3FB}
@@ -2742,8 +2742,8 @@ html[data-theme=dark][data-rail=study]{--bg-app:#14111B}
 /* the Lavender rail: the sidebar sits straight on the lavender ground; the page is the white sheet */
 [data-rail=study] aside#sidebar,[data-theme=dark][data-rail=study] aside#sidebar{
   background:transparent; border-right:0; box-shadow:none;
-  --bg-hover:rgba(112,86,170,.08); --bg-active:rgba(112,86,170,.14);
-  --border-hairline:rgba(112,86,170,.16); --border-default:rgba(112,86,170,.22);
+  --bg-hover:rgba(74,29,79,.08); --bg-active:rgba(74,29,79,.14);
+  --border-hairline:rgba(74,29,79,.16); --border-default:rgba(74,29,79,.22);
   --text-1:#1C1728; --text-2:#3F3A52; --text-3:#625C78; --text-4:#6F6985;
 }
 [data-theme=dark][data-rail=study] aside#sidebar{
@@ -2751,8 +2751,8 @@ html[data-theme=dark][data-rail=study]{--bg-app:#14111B}
   --border-hairline:rgba(255,255,255,.1); --border-default:rgba(255,255,255,.16);
   --text-1:#F5F5F7; --text-2:#D6D1E4; --text-3:#A9A3BD; --text-4:#948EAA;
 }
-[data-rail=study] aside#sidebar .sb-mark{background:#E9E1F6;color:#1C1728;box-shadow:none}
-[data-theme=dark][data-rail=study] aside#sidebar .sb-mark{background:rgba(255,255,255,.12);color:#FFF;box-shadow:none}
+[data-rail=study] aside#sidebar .sb-mark{background:#4A1D4F;color:#FFF;box-shadow:none}
+[data-theme=dark][data-rail=study] aside#sidebar .sb-mark{background:#93609E;color:#FFF;box-shadow:none}
 [data-rail=study] aside#sidebar .sb-search,[data-theme=dark][data-rail=study] aside#sidebar .sb-search{background:transparent;border-color:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;color:var(--text-2)}
 @media(hover:hover){[data-rail=study] aside#sidebar .sb-search:hover{background:var(--bg-hover)}}
 [data-rail=study] aside#sidebar kbd,[data-theme=dark][data-rail=study] aside#sidebar kbd{background:var(--bg-hover);color:var(--text-3);border-color:transparent;box-shadow:none}
@@ -2790,8 +2790,8 @@ html[data-theme=dark][data-rail=study]{--bg-app:#14111B}
 .sb-mark,[data-rail=study] aside#sidebar .sb-mark,[data-rail=cream] aside#sidebar .sb-mark{width:36px;height:36px;border-radius:12px;font-size:17px;font-weight:600}
 .sb-day{margin-top:4px}
 /* the sidebar carried its own blue accent since v11 — it takes the anchor too */
-[data-rail=study] aside#sidebar,[data-rail=cream] aside#sidebar{--accent:#7056AA;--accent-hover:#644B9C;--accent-text:#5E4596;--accent-bg:rgba(112,86,170,.10);--ring:rgba(112,86,170,.55)}
-[data-theme=dark][data-rail=study] aside#sidebar,[data-theme=dark][data-rail=cream] aside#sidebar{--accent:#8A70CC;--accent-hover:#977EDA;--accent-text:#BDAAF0;--accent-bg:rgba(138,112,204,.18);--ring:rgba(138,112,204,.7)}
+[data-rail=study] aside#sidebar,[data-rail=cream] aside#sidebar{--accent:#4A1D4F;--accent-hover:#5C2A62;--accent-text:#4A1D4F;--accent-bg:rgba(74,29,79,.10);--ring:rgba(74,29,79,.55)}
+[data-theme=dark][data-rail=study] aside#sidebar,[data-theme=dark][data-rail=cream] aside#sidebar{--accent:#93609E;--accent-hover:#A06DAB;--accent-text:#D9B8E0;--accent-bg:rgba(147,96,158,.18);--ring:rgba(147,96,158,.7)}
 </style>
 </head>
 <body>
